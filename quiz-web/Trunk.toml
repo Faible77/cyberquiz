@@ -1,0 +1,5 @@
+[build]
+# Relative Pfade: die App läuft unter jedem Repo-Namen auf GitHub Pages
+public_url = "./"
+# Feste Dateinamen, damit der Service Worker sie kennt
+filehash = false

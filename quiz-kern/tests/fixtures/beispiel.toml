@@ -1,0 +1,28 @@
+# Testdaten: je eine Frage pro Aufgabentyp
+
+[[frage]]
+id = "t-auswahl"
+thema = "Computer"
+typ = "auswahl"
+text = "Wie viele Bit hat ein Byte?"
+optionen = ["8", "4", "16", "10"]
+richtig = 0
+erklaerung = "Ein Byte besteht aus 8 Bit."
+demo = "bit-schalter"
+
+[[frage]]
+id = "t-zuordnen"
+thema = "Netzwerk"
+typ = "zuordnen"
+text = "Ordne die Ports den Diensten zu."
+paare = [["22", "SSH"], ["443", "HTTPS"], ["53", "DNS"]]
+erklaerung = "Das sind die Standard-Ports."
+
+[[frage]]
+id = "t-zahl"
+thema = "Computer"
+typ = "zahl"
+text = "Wie viele verschiedene Werte kann ein Byte annehmen?"
+loesung = 256
+einheit = "Werte"
+erklaerung = "2 hoch 8 ist 256."

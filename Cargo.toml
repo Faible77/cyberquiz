@@ -1,0 +1,9 @@
+[workspace]
+members = ["quiz-kern", "quiz-web"]
+resolver = "2"
+
+[profile.release]
+# Kleinere WebAssembly-Datei für das Handy
+opt-level = "z"
+lto = true
+codegen-units = 1

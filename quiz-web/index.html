@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1b2d">
+  <title>Cyberquiz</title>
+  <link data-trunk rel="rust" data-bin="quiz-web">
+  <!-- Dateien für den Offline-Betrieb unverändert mit ausliefern -->
+  <link data-trunk rel="copy-file" href="public/sw.js">
+  <link data-trunk rel="copy-file" href="public/manifest.webmanifest">
+  <link data-trunk rel="copy-file" href="public/icon-192.png">
+  <link data-trunk rel="copy-file" href="public/icon-512.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <script>
+    // Farbe vor dem ersten Bild setzen, damit die Seite nicht kurz hell aufblitzt.
+    try {
+      if (localStorage.getItem("cyberquiz-farbe") === "hell") document.documentElement.dataset.farbe = "hell";
+    } catch (e) { /* ohne Speicher bleibt es dunkel */ }
+    // Service Worker anmelden: Ab dem zweiten Start läuft die App auch offline.
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js");
+    }
+  </script>
+  <style>
+    /* Nur Systemschriften, nichts wird aus dem Netz geladen. */
+    /* Dunkel ist Standard. Mit data-farbe="hell" am <html> wird es hell. */
+    :root {
+      --grund: #0f1b2d; --flaeche: #172539; --text: #e6edf6; --leise: #9aa8ba;
+      --akzent: #4c8dff; --akzent-text: #0f1b2d; --gut: #3fb950; --schlecht: #ff7b72;
+      --linie: #2a3a52; --radius: 14px;
+      --p0: #4c8dff; --p1: #b083f0; --p2: #e3b341; --p3: #3fb950;
+      color-scheme: dark;
+    }
+    :root[data-farbe="hell"] {
+      --grund: #f4f6f9; --flaeche: #ffffff; --text: #16202e; --leise: #5b6676;
+      --akzent: #1f6feb; --akzent-text: #ffffff; --gut: #1a7f37; --schlecht: #c0362c;
+      --linie: #d7dde5;
+      --p0: #1f6feb; --p1: #8250df; --p2: #bf8700; --p3: #1a7f37;
+      color-scheme: light;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0; background: var(--grund); color: var(--text);
+      font: 17px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    .app {
+      max-width: 34rem; margin: 0 auto;
+      padding: max(1rem, env(safe-area-inset-top)) 1rem max(2rem, env(safe-area-inset-bottom));
+    }
+    h1 { font-size: 1.6rem; margin: .5rem 0 .25rem; }
+    h2 { font-size: 1.15rem; margin: 1.5rem 0 .5rem; }
+    p { margin: .5rem 0; }
+    .unterzeile, .klein { color: var(--leise); }
+    .klein { font-size: .9rem; }
+    button { font: inherit; cursor: pointer; border-radius: var(--radius); }
+    button:disabled { opacity: .45; cursor: default; }
+    .haupt, .zweit {
+      display: block; width: 100%; padding: .9rem 1rem; margin: 1rem 0 .5rem;
+      border: 2px solid var(--akzent); font-weight: 600;
+    }
+    .haupt { background: var(--akzent); color: var(--akzent-text); }
+    .zweit { background: transparent; color: var(--akzent); }
+    .link { background: none; border: none; color: var(--akzent); padding: .5rem; }
+    .unten { display: flex; justify-content: space-between; margin-top: 1.5rem; }
+    .hinweis, .bestaetigen, .meldung, .karte {
+      background: var(--flaeche); border: 1px solid var(--linie);
+      border-radius: var(--radius); padding: .75rem 1rem; margin: .75rem 0;
+    }
+    .hinweis { border-color: var(--p2); }
+
+    .stufen { list-style: none; padding: 0; margin: 1rem 0; }
+    .stufe {
+      background: var(--flaeche); border: 1px solid var(--linie);
+      border-radius: var(--radius); padding: .75rem 1rem; margin-bottom: .6rem;
+    }
+    .stufe.gesperrt { opacity: .55; }
+    .stufe-kopf { display: flex; justify-content: space-between; gap: .5rem; font-weight: 600; }
+    .balken { height: 8px; background: var(--linie); border-radius: 4px; margin-top: .5rem; overflow: hidden; }
+    .balken-fuellung { height: 100%; background: var(--gut); transition: width .4s; }
+
+    .json {
+      width: 100%; min-height: 6rem; font: 13px/1.4 ui-monospace, Consolas, monospace;
+      background: var(--flaeche); color: var(--text); border: 1px solid var(--linie);
+      border-radius: var(--radius); padding: .6rem;
+    }
+
+    /* Runde */
+    .kopfzeile { display: flex; justify-content: space-between; color: var(--leise); font-size: .9rem; }
+    .schild {
+      display: inline-block; font-size: .8rem; font-weight: 600; padding: .1rem .55rem;
+      border-radius: 999px; background: var(--p2); color: #fff;
+    }
+    .fragetext { font-size: 1.2rem; font-weight: 600; margin: 1rem 0; }
+    .optionen { display: grid; gap: .6rem; }
+    .option {
+      text-align: left; padding: .85rem 1rem; background: var(--flaeche); color: var(--text);
+      border: 2px solid var(--linie);
+    }
+    .option:active { border-color: var(--akzent); }
+    .zuordnen { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+    .zuordnen .spalte { display: grid; gap: .6rem; align-content: start; }
+    .zuordnen .option { font-size: .95rem; text-align: center; }
+    .option.gewaehlt { border-color: var(--akzent); border-style: dashed; }
+    .option.paar-0 { border-color: var(--p0); background: color-mix(in srgb, var(--p0) 15%, var(--flaeche)); }
+    .option.paar-1 { border-color: var(--p1); background: color-mix(in srgb, var(--p1) 15%, var(--flaeche)); }
+    .option.paar-2 { border-color: var(--p2); background: color-mix(in srgb, var(--p2) 15%, var(--flaeche)); }
+    .option.paar-3 { border-color: var(--p3); background: color-mix(in srgb, var(--p3) 15%, var(--flaeche)); }
+    .option.paar-4 { border-color: var(--schlecht); background: color-mix(in srgb, var(--schlecht) 15%, var(--flaeche)); }
+    .zahl-eingabe {
+      width: 100%; font-size: 1.4rem; padding: .7rem 1rem; text-align: center;
+      background: var(--flaeche); color: var(--text); border: 2px solid var(--linie); border-radius: var(--radius);
+    }
+    .ergebnis { font-size: 1.3rem; font-weight: 700; margin: 1rem 0 .25rem; }
+    .ergebnis.gut { color: var(--gut); }
+    .ergebnis.schlecht { color: var(--schlecht); }
+    .loesung { margin: .25rem 0; padding-left: 1.1rem; }
+    .loesung .falsch { color: var(--schlecht); }
+    .erklaerung { border-left: 4px solid var(--akzent); }
+
+    /* Werkstatt */
+    .demo-liste { list-style: none; padding: 0; }
+    .demo-liste button { width: 100%; text-align: left; padding: .8rem 1rem; margin-bottom: .6rem;
+      background: var(--flaeche); color: var(--text); border: 1px solid var(--linie); }
+    .demo-liste strong { display: block; }
+    .bits { display: grid; grid-template-columns: repeat(8, 1fr); gap: .3rem; margin: 1rem 0; }
+    .bit {
+      padding: .9rem 0; font: 700 1.3rem ui-monospace, Consolas, monospace;
+      background: var(--flaeche); color: var(--leise); border: 2px solid var(--linie);
+    }
+    .bit.an { background: var(--akzent); color: var(--akzent-text); border-color: var(--akzent); }
+    .stellenwert { text-align: center; font-size: .75rem; color: var(--leise); }
+    .anzeige { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; text-align: center; }
+    .anzeige div { background: var(--flaeche); border: 1px solid var(--linie); border-radius: var(--radius); padding: .5rem; }
+    .anzeige strong { display: block; font: 700 1.4rem ui-monospace, Consolas, monospace; }
+    input[type=range] { width: 100%; accent-color: var(--akzent); }
+    select { font: inherit; width: 100%; padding: .6rem; border-radius: var(--radius);
+      background: var(--flaeche); color: var(--text); border: 1px solid var(--linie); }
+    .dauer { display: flex; justify-content: space-between; gap: 1rem; padding: .5rem 0; border-bottom: 1px solid var(--linie); }
+    .dauer strong { text-align: right; }
+  </style>
+</head>
+<body></body>
+</html>

@@ -1,0 +1,6 @@
+target/
+dist/
+.superpowers/
+
+# Planungsdokumente bleiben nur lokal (persönliche Angaben)
+docs/superpowers/

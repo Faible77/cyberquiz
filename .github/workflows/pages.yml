@@ -1,0 +1,59 @@
+# Baut die App bei jedem Push auf main und veröffentlicht sie auf GitHub Pages.
+name: Veröffentlichen
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Grundsätzlich nur lesen. Schreibrechte bekommt allein der Veröffentlichen-Schritt.
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  bauen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Rust mit WebAssembly-Ziel
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: trunk installieren (Prüfsumme wird verglichen)
+        run: |
+          curl -sSLo trunk.tar.gz https://github.com/trunk-rs/trunk/releases/download/v0.22.2/trunk-x86_64-unknown-linux-gnu.tar.gz
+          echo "26fca8a9952e46cd7d8b8b9a2e2c1786c090fc14b8e10b6678ab4d0f9f1a385f  trunk.tar.gz" | sha256sum -c -
+          tar -xzf trunk.tar.gz -C /usr/local/bin
+
+      - name: Tests des Kerns
+        run: cargo test -p quiz-kern
+
+      - name: App bauen
+        working-directory: quiz-web
+        run: trunk build --release
+
+      - name: Version in den Service Worker schreiben
+        run: sed -i "s/__VERSION__/${GITHUB_SHA}/" quiz-web/dist/sw.js
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: quiz-web/dist
+
+  veroeffentlichen:
+    needs: bauen
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

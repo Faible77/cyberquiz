@@ -1,0 +1,240 @@
+# Netzwerk · Basic
+# Nur erfundene Firmennamen (Musterbank, Beispiel-Shop), nie echte Marken.
+# Typen: auswahl (4 Optionen, richtig = Index ab 0), zuordnen (paare), zahl (loesung)
+
+[[frage]]
+id = "s2-ip-adresse"
+typ = "auswahl"
+text = "Wozu dient eine IP-Adresse?"
+optionen = [
+  "Sie bezeichnet ein Gerät im Netz, damit Daten dort ankommen",
+  "Sie ist das Passwort, mit dem sich Geräte im WLAN anmelden",
+  "Sie ist der Name einer Webseite",
+  "Sie zeigt an, welcher Browser benutzt wird",
+]
+richtig = 0
+erklaerung = "Wie eine Postanschrift: Jedes Datenpaket trägt die IP-Adresse von Absender und Empfänger, damit es unterwegs richtig weitergeleitet wird. Namen wie beispiel-shop.de werden erst in IP-Adressen übersetzt."
+
+[[frage]]
+id = "s2-ipv4-format"
+typ = "auswahl"
+text = "Welche dieser Angaben ist eine gültige IPv4-Adresse?"
+optionen = [
+  "192.168.1.20",
+  "192.168.1.300",
+  "192.168.1",
+  "192,168,1,20",
+]
+richtig = 0
+erklaerung = "Eine IPv4-Adresse besteht aus vier Zahlen, getrennt durch Punkte. Jede Zahl ist ein Byte, also 0 bis 255. 300 ist zu groß, drei Zahlen sind zu wenig, und Kommas sind kein gültiges Trennzeichen."
+demo = "bit-schalter"
+
+[[frage]]
+id = "s2-ipv4-bits"
+typ = "zahl"
+text = "Wie viele Bit lang ist eine IPv4-Adresse?"
+loesung = 32
+einheit = "Bit"
+erklaerung = "Vier Zahlen zu je einem Byte: 4 · 8 = 32 Bit. Damit gibt es nur gut 4 Milliarden IPv4-Adressen, zu wenig für alle Geräte der Welt. Deshalb gibt es IPv6 mit 128 Bit."
+demo = "bit-schalter"
+
+[[frage]]
+id = "s2-router"
+typ = "auswahl"
+text = "Was macht der Router zu Hause?"
+optionen = [
+  "Er verbindet das Heimnetz mit dem Internet und leitet die Daten weiter",
+  "Er speichert alle besuchten Webseiten",
+  "Er macht das Internet schneller, als der Vertrag erlaubt",
+  "Er durchsucht die Dateien auf den Geräten nach Viren",
+]
+richtig = 0
+erklaerung = "Der Router ist die Grenzstelle zwischen deinem Heimnetz und dem Internet. Er schickt Pakete hinaus und verteilt die Antworten an das richtige Gerät zu Hause. Meist stellt er auch das WLAN bereit."
+
+[[frage]]
+id = "s2-private-ip"
+typ = "auswahl"
+text = "Dein Handy hat im WLAN die Adresse 192.168.178.23. Was bedeutet das?"
+optionen = [
+  "Es ist eine private Adresse, die nur im Heimnetz gilt",
+  "Jeder im Internet kann das Handy unter dieser Adresse erreichen",
+  "Das Handy ist gerade mit einem Server in Deutschland verbunden",
+  "Das Handy hat keine Internetverbindung",
+]
+richtig = 0
+erklaerung = "Adressen, die mit 192.168. beginnen, sind für private Netze reserviert. Millionen Heimnetze benutzen dieselben Adressen. Nach außen tritt das Heimnetz bei IPv4 meist mit einer gemeinsamen öffentlichen Adresse auf. Wie das genau funktioniert (NAT), lernst du im Grad Advanced dieses Themas."
+
+[[frage]]
+id = "s2-url-teile"
+typ = "zuordnen"
+text = "Ordne die Teile der Adresse https://www.beispiel-shop.de/warenkorb?id=7 zu."
+paare = [
+  ["https", "Protokoll"],
+  ["www.beispiel-shop.de", "Rechnername (Domain)"],
+  ["/warenkorb", "Pfad auf dem Server"],
+  ["?id=7", "Parameter"],
+]
+erklaerung = "Das Protokoll sagt, wie gesprochen wird. Die Domain sagt, mit welchem Server. Der Pfad sagt, welche Seite gemeint ist. Parameter geben Zusatzangaben mit. Wer eine Adresse prüfen will, schaut vor allem auf die Domain."
+
+[[frage]]
+id = "s2-verbindungsarten"
+typ = "zuordnen"
+text = "Ordne die Verbindungsarten zu."
+paare = [
+  ["WLAN", "Funknetz des Routers im Haus"],
+  ["LAN-Kabel", "kabelgebundene Verbindung im Heimnetz"],
+  ["Mobilfunk (4G/5G)", "Internet über die Funkmasten des Anbieters"],
+  ["Bluetooth", "Funk auf kurze Distanz, z. B. für Kopfhörer"],
+]
+erklaerung = "WLAN und LAN verbinden Geräte im Heimnetz, das per Router am Internet hängt. Mobilfunk geht direkt über den Anbieter ins Internet. Bluetooth verbindet Geräte meist nur über wenige Meter miteinander."
+
+
+[[frage]]
+id = "netzwerk-basic-dns-idee"
+typ = "auswahl"
+text = "Wozu dient das DNS (Domain Name System)?"
+optionen = [
+  "Es übersetzt Namen wie beispiel-shop.de in IP-Adressen",
+  "Es verschlüsselt alle Daten zwischen Browser und Webseite",
+  "Es vergibt jedem Gerät im Heimnetz seine Adresse",
+  "Es blockiert Viren, bevor sie ein Gerät erreichen",
+]
+richtig = 0
+erklaerung = "Menschen merken sich Namen, Geräte im Netz brauchen IP-Adressen. Das DNS ist wie ein Telefonbuch, das zu einem Namen die passende Adresse liefert. Verschlüsselung und Virenschutz sind andere Aufgaben."
+
+[[frage]]
+id = "netzwerk-basic-wlan-internet"
+typ = "auswahl"
+text = "Was ist der Unterschied zwischen WLAN und Internet?"
+optionen = [
+  "WLAN ist die Funkverbindung zum Router, das Internet das weltweite Netz dahinter",
+  "Beides bezeichnet dasselbe Netz, WLAN ist der neuere Name für das Internet",
+  "WLAN ist eine schnellere Variante des Internets mit eigenem Anschluss",
+  "Das Internet ist ein Programm, das im Router läuft und das WLAN steuert",
+]
+richtig = 0
+erklaerung = "WLAN ist nur der drahtlose Weg zwischen deinem Gerät und dem Router. Ob der Router weiter ins Internet kommt, ist eine andere Frage. Darum kann ein Handy mit dem WLAN verbunden sein und trotzdem keine Webseite laden, wenn der Internetanschluss ausfällt."
+
+[[frage]]
+id = "netzwerk-basic-begriffe"
+typ = "zuordnen"
+text = "Ordne die Begriffe zu."
+paare = [
+  ["IP-Adresse", "Adresse eines Geräts im Netz"],
+  ["Domain", "Name einer Webseite, z. B. beispiel-shop.de"],
+  ["Router", "Übergang zwischen Heimnetz und Internet"],
+  ["WLAN-Name (SSID)", "Name, unter dem das Funknetz in der Liste erscheint"],
+]
+erklaerung = "Die IP-Adresse ist für Geräte gedacht, die Domain für Menschen. Der Router verbindet das Heimnetz mit dem Internet. Der WLAN-Name hilft dir nur, das richtige Funknetz auszuwählen."
+
+[[frage]]
+id = "netzwerk-basic-download-zeit"
+typ = "zahl"
+text = "Eine Datei ist 50 MB (Megabyte) groß. Die Leitung schafft 100 Mbit/s (Megabit pro Sekunde). Wie viele Sekunden dauert der Download theoretisch? (1 Byte = 8 Bit, Verzögerungen ignorieren)"
+loesung = 4
+einheit = "Sekunden"
+erklaerung = "50 MB sind 50 · 8 = 400 Megabit. 400 Mbit geteilt durch 100 Mbit/s ergibt 4 Sekunden. Im Alltag dauert es etwas länger, weil nie die gesamte Geschwindigkeit nutzbar ist. Merke: Leitungen werden in Bit angegeben, Dateien in Byte."
+
+[[frage]]
+id = "netzwerk-basic-privat-erkennen"
+typ = "auswahl"
+text = "Welche dieser Adressen ist eine private Adresse, die nur in einem Heimnetz oder Firmennetz gilt?"
+optionen = [
+  "10.4.7.12",
+  "203.0.113.9",
+  "198.51.100.23",
+  "192.0.2.44",
+]
+richtig = 0
+erklaerung = "Für private Netze sind drei Bereiche reserviert: 10.x.x.x, 172.16.x.x bis 172.31.x.x und 192.168.x.x. Die anderen drei Adressen liegen außerhalb dieser Bereiche, sind also keine privaten Adressen. Diese drei sind übrigens eigens für Beispiele in Anleitungen reserviert."
+
+[[frage]]
+id = "netzwerk-basic-localhost"
+typ = "auswahl"
+text = "Was bedeutet die Adresse 127.0.0.1?"
+optionen = [
+  "Sie steht immer für das eigene Gerät selbst",
+  "Sie ist die Adresse des Routers",
+  "Sie ist die Adresse eines Servers im Internet",
+  "Sie ist die Adresse des WLAN-Netzes",
+]
+richtig = 0
+erklaerung = "127.0.0.1 heißt auch „localhost“. Wer sie aufruft, spricht mit seinem eigenen Gerät, ohne dass Daten das Gerät verlassen. Das nutzen zum Beispiel Programmierer, um eigene Programme zu testen."
+
+[[frage]]
+id = "netzwerk-basic-hotspot"
+typ = "auswahl"
+text = "Du schaltest am Handy einen mobilen Hotspot ein, damit dein Laptop online gehen kann. Was macht das Handy dabei?"
+optionen = [
+  "Es wird zum Router, der Daten zwischen WLAN und Mobilfunk weiterleitet",
+  "Es lädt Webseiten für den Laptop vor und speichert sie",
+  "Es macht den Laptop zu einem Mobilfunkgerät mit eigener SIM-Karte",
+  "Es verbindet den Laptop über das Internet mit dem Router zu Hause",
+]
+richtig = 0
+erklaerung = "Der Hotspot verbindet ein kleines eigenes WLAN mit dem Mobilfunknetz. Dafür verbraucht der Laptop das Datenvolumen deines Handy-Vertrags."
+
+[[frage]]
+id = "netzwerk-basic-ping"
+typ = "auswahl"
+text = "Was sagt der Ping-Wert (in Millisekunden) einer Verbindung aus?"
+optionen = [
+  "Wie lange ein kleines Datenpaket zum Ziel und zurück braucht",
+  "Wie viele Daten pro Sekunde höchstens übertragen werden können",
+  "Wie viele Geräte gerade im Netz sind",
+  "Wie stark das WLAN-Signal ist",
+]
+richtig = 0
+erklaerung = "Ping misst die Antwortzeit: Je kleiner der Wert, desto schneller reagiert die Verbindung. Das ist etwas anderes als die Geschwindigkeit in Mbit/s, die angibt, wie viel Daten pro Sekunde fließen."
+
+[[frage]]
+id = "netzwerk-basic-download-upload"
+typ = "auswahl"
+text = "Du lädst ein Foto in einen Online-Speicher hoch. Wie nennt man diese Richtung der Übertragung?"
+optionen = [
+  "Upload: Daten gehen von deinem Gerät zum Server",
+  "Download: Daten gehen von deinem Gerät zum Server",
+  "Upload: Daten gehen vom Server zu deinem Gerät",
+  "Streaming: Daten gehen nur im Router hin und her",
+]
+richtig = 0
+erklaerung = "Upload heißt hinaufladen: von dir ins Netz. Download heißt herunterladen: vom Server zu dir. Bei vielen Heimanschlüssen ist der Download deutlich schneller als der Upload."
+
+[[frage]]
+id = "netzwerk-basic-lan-wlan"
+typ = "auswahl"
+text = "Was ist ein typischer Vorteil eines LAN-Kabels gegenüber WLAN?"
+optionen = [
+  "Die Verbindung ist meist stabiler, weil kein Funksignal gestört werden kann",
+  "Das Gerät ist dann ohne Umweg über den Router mit dem Internet verbunden",
+  "Das Gerät kann sich damit frei im Haus bewegen",
+  "Das Gerät bekommt dann eine öffentliche IP-Adresse aus dem Internet",
+]
+richtig = 0
+erklaerung = "Beim Kabel stören weder Wände noch andere Funknetze. Dafür ist das Gerät an das Kabel und damit an den Router oder die Netzwerkdose gebunden. Auch mit Kabel hängt das Gerät am Router und hat im Heimnetz eine private Adresse."
+
+[[frage]]
+id = "netzwerk-basic-server"
+typ = "auswahl"
+text = "Du rufst beispiel-shop.de im Browser auf. Welche Rolle hat der Computer, der die Seite ausliefert?"
+optionen = [
+  "Server: Er stellt Daten bereit, die andere Geräte abrufen",
+  "Client: Er fragt Daten bei deinem Browser an",
+  "Router: Er verteilt das WLAN an die Geräte der Besucher",
+  "Switch: Er verbindet die Geräte der Besucher per Kabel",
+]
+richtig = 0
+erklaerung = "Ein Server wartet auf Anfragen und liefert die Antwort. Dein Gerät mit dem Browser ist der Client, der anfragt. Ein Server ist also eine Rolle und kein besonderes Gerät: Es kann ein großer Rechner im Rechenzentrum sein, aber auch ein kleiner Computer zu Hause."
+
+[[frage]]
+id = "netzwerk-basic-pakete"
+typ = "auswahl"
+text = "Wie wird eine große Datei im Internet übertragen?"
+optionen = [
+  "Sie wird in viele kleine Pakete zerlegt, die am Ziel wieder zusammengesetzt werden",
+  "Sie wird als ein einziger Block in einem Stück gesendet",
+  "Sie wird zuerst auf dem Router gespeichert und dort abgeholt",
+  "Sie wird über eine feste Leitung gesendet, die nur für diese Übertragung reserviert ist",
+]
+richtig = 0
+erklaerung = "Daten reisen in kleinen Paketen, die jeweils Absender- und Empfängeradresse tragen. Gehen einzelne Pakete verloren, müssen nur diese neu gesendet werden. Die Pakete können unterwegs verschiedene Wege nehmen."

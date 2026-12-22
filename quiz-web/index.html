@@ -72,13 +72,20 @@
     }
     .hinweis { border-color: var(--p2); }
 
-    .stufen { list-style: none; padding: 0; margin: 1rem 0; }
-    .stufe {
-      background: var(--flaeche); border: 1px solid var(--linie);
-      border-radius: var(--radius); padding: .75rem 1rem; margin-bottom: .6rem;
+    .raster { margin: 1rem 0; }
+    .raster-kopf, .raster-zeile {
+      display: grid; grid-template-columns: minmax(0, 1.3fr) repeat(3, minmax(0, 1fr)); gap: .4rem;
+      align-items: center; margin-bottom: .4rem;
     }
-    .stufe.gesperrt { opacity: .55; }
-    .stufe-kopf { display: flex; justify-content: space-between; gap: .5rem; font-weight: 600; }
+    .raster-kopf { font-size: .75rem; color: var(--leise); text-align: center; }
+    .raster-thema { font-weight: 600; font-size: .9rem; overflow-wrap: anywhere; }
+    .zelle {
+      display: flex; flex-direction: column; align-items: center; gap: .15rem; min-width: 0;
+      background: var(--flaeche); border: 1px solid var(--linie); border-radius: var(--radius);
+      padding: .4rem .3rem; font-size: .8rem;
+    }
+    .zelle.gesperrt, .zelle.leer { opacity: .55; }
+    .zelle .balken { display: block; width: 100%; margin-top: 0; }
     .balken { height: 8px; background: var(--linie); border-radius: 4px; margin-top: .5rem; overflow: hidden; }
     .balken-fuellung { height: 100%; background: var(--gut); transition: width .4s; }
 

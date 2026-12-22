@@ -1,16 +1,11 @@
 //! Die Werkstatt: interaktive Darstellungen zum Ausprobieren, ohne Bewertung.
 
 use leptos::prelude::*;
+use quiz_kern::demos::DEMOS;
 
 use crate::app::{Seite, Zustand};
 use crate::demos::bit_schalter::BitSchalter;
 use crate::demos::passwort_rechner::PasswortRechner;
-
-/// (id, Titel, ein Satz Beschreibung). Die ids müssen zu `BEKANNTE_DEMOS` im Kern passen.
-const DEMOS: [(&str, &str, &str); 2] = [
-    ("bit-schalter", "Bit-Schalter", "Acht Schalter umlegen und sehen, welche Zahl und welches Zeichen daraus wird."),
-    ("passwort-rechner", "Passwort-Rechner", "Länge und Zeichenvorrat ändern und sehen, wie lange Raten dauert."),
-];
 
 #[component]
 pub fn Werkstatt(demo: Option<String>) -> impl IntoView {
@@ -21,18 +16,20 @@ pub fn Werkstatt(demo: Option<String>) -> impl IntoView {
     let inhalt = match demo.as_deref() {
         Some("bit-schalter") => view! { <BitSchalter/> }.into_any(),
         Some("passwort-rechner") => view! { <PasswortRechner/> }.into_any(),
-        _ => view! {
+        Some(_) => view! { <p>"Unbekannte Darstellung"</p> }.into_any(),
+        None => view! {
             <h1>"Werkstatt"</h1>
             <p class="unterzeile">"Hier kannst du ausprobieren, ohne dass etwas bewertet wird."</p>
             <ul class="demo-liste">
                 {DEMOS
                     .iter()
-                    .map(|(id, titel, beschreibung)| {
+                    .map(|demo| {
+                        let id = demo.id;
                         view! {
                             <li>
                                 <button on:click=move |_| z.seite.set(Seite::Werkstatt(Some(id.to_string())))>
-                                    <strong>{*titel}</strong>
-                                    <span class="klein">{*beschreibung}</span>
+                                    <strong>{demo.titel}</strong>
+                                    <span class="klein">{demo.beschreibung}</span>
                                 </button>
                             </li>
                         }

@@ -8,6 +8,7 @@ use quiz_kern::fragen::alle_fragen;
 use quiz_kern::lernstand::Lernstand;
 use quiz_kern::runde::{Runde, stelle_runde_zusammen};
 
+use crate::aufgaben::zufall;
 use crate::seiten::runde::RundeSeite;
 use crate::seiten::sichern::Sichern;
 use crate::seiten::start::Start;
@@ -67,11 +68,15 @@ impl Zustand {
 
     pub fn starte_runde(&self) {
         let heute = heute();
-        let ids = self
-            .fragen
-            .with_value(|fragen| self.stand.with_untracked(|stand| stelle_runde_zusammen(fragen, stand, heute)));
+        // Zwei getrennte Zufallswerte: einer für die Auswahl, einer für die Zahlen der
+        // Rechenfragen. Mit einem gemeinsamen Wert würden beide zusammenhängen.
+        let auswahl_seed = zufall();
+        let posten_seed = zufall();
+        let ids = self.fragen.with_value(|fragen| {
+            self.stand.with_untracked(|stand| stelle_runde_zusammen(fragen, stand, heute, auswahl_seed))
+        });
         self.antwort.set(None);
-        self.runde.set(Some(LaufendeRunde { runde: Runde::neu(ids), heute }));
+        self.runde.set(Some(LaufendeRunde { runde: Runde::neu(ids, posten_seed), heute }));
         self.seite.set(Seite::Runde);
     }
 

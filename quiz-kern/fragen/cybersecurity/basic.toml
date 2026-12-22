@@ -1,0 +1,277 @@
+# Cybersecurity · Basic
+# Nur erfundene Firmennamen (Musterbank, Beispiel-Shop), nie echte Marken.
+# Typen: auswahl (4 Optionen, richtig = Index ab 0), zuordnen (paare), zahl (loesung)
+
+[[frage]]
+id = "s1-doppelte-endung"
+typ = "auswahl"
+text = "Eine E-Mail hat den Anhang „Rechnung.pdf.exe“. Was ist das?"
+optionen = [
+  "Ein Programm, das beim Öffnen ausgeführt wird",
+  "Ein PDF-Dokument",
+  "Ein PDF, das nur unter Windows geöffnet werden kann",
+  "Eine beschädigte Datei",
+]
+richtig = 0
+erklaerung = "Es zählt nur die letzte Endung, hier .exe. Windows blendet bekannte Endungen standardmäßig aus. Dann sieht die Datei aus wie „Rechnung.pdf“, ist aber ein Programm. Ein alter, aber immer noch verbreiteter Trick, um Schadsoftware unterzuschieben."
+
+[[frage]]
+id = "s1-passwort-laenge"
+typ = "auswahl"
+text = "Was macht ein Passwort am wirksamsten schwerer zu erraten?"
+optionen = [
+  "Mehr Länge",
+  "Ein Ausrufezeichen am Ende",
+  "Den ersten Buchstaben großschreiben",
+  "Ein Wort aus dem Wörterbuch rückwärts schreiben",
+]
+richtig = 0
+erklaerung = "Jedes zusätzliche zufällige Zeichen vervielfacht die Zahl der Möglichkeiten. Großbuchstabe vorn, Ausrufezeichen hinten oder rückwärts geschriebene Wörter sind so verbreitete Muster, dass Angreifer sie zuerst ausprobieren."
+demo = "passwort-rechner"
+
+[[frage]]
+id = "s1-pin-moeglichkeiten"
+typ = "rechnen"
+art = "moeglichkeiten"
+vorrat = 10
+laenge_von = 3
+laenge_bis = 6
+hinweis = "Das ist wenig. Eine PIN schützt nur, weil Karte oder Handy nach wenigen Fehlversuchen sperren oder immer länger warten lassen."
+demo = "passwort-rechner"
+
+[[frage]]
+id = "s1-passwort-wiederverwenden"
+typ = "auswahl"
+text = "Warum sollte man dasselbe Passwort nicht für mehrere Dienste verwenden?"
+optionen = [
+  "Weil Angreifer erbeutete Passwörter automatisch bei anderen Diensten ausprobieren",
+  "Weil ein mehrfach genutztes Passwort sonst schneller abläuft",
+  "Weil die Dienste gespeicherte Passwörter untereinander austauschen",
+  "Weil die Anmeldung sonst bei jedem Dienst langsamer wird",
+]
+richtig = 0
+erklaerung = "Gestohlene Zugangsdaten werden in großen Listen gehandelt und automatisch bei vielen anderen Diensten durchprobiert. Das heißt „Credential Stuffing“. Mit einem eigenen Passwort pro Dienst, am einfachsten aus einem Passwortmanager, bleibt ein Leck auf einen Dienst begrenzt."
+
+[[frage]]
+id = "s2-wlan-verschluesselung"
+typ = "auswahl"
+text = "Welche WLAN-Verschlüsselung sollte man verwenden?"
+optionen = [
+  "WPA3, und WPA2 nur, wenn ein Gerät WPA3 nicht kann",
+  "WEP",
+  "Gar keine, wenn der WLAN-Name versteckt ist",
+  "WPS",
+]
+richtig = 0
+erklaerung = "WEP ist seit vielen Jahren in Minuten zu knacken. Ein versteckter Name schützt nicht: Geräte verraten ihn beim Verbinden. WPS ist kein Verschlüsselungsverfahren, sondern eine Einrichtungshilfe per Knopf oder PIN, die selbst Schwachstellen hat und besser abgeschaltet bleibt."
+
+[[frage]]
+id = "s2-domain-echt"
+typ = "auswahl"
+text = "Die (erfundene) Musterbank hat die Domain musterbank.de. Welche Adresse gehört wirklich zu ihr?"
+optionen = [
+  "https://login.musterbank.de/konto",
+  "https://musterbank.de.konto-check.xyz/login",
+  "https://musterbank-login.de/konto",
+  "https://www.musterbank.de-sicherheit.com",
+]
+richtig = 0
+erklaerung = "Entscheidend ist der Rechnername zwischen „//“ und dem nächsten „/“ (oder dem Ende der Adresse). Davon zählen, von rechts gelesen, die Endung und der Name direkt davor. Bei login.musterbank.de ist das musterbank.de. Die anderen gehören zu konto-check.xyz, musterbank-login.de und de-sicherheit.com, also zu Fremden."
+
+[[frage]]
+id = "s2-https"
+typ = "auswahl"
+text = "Eine Adresse beginnt mit https://. Was ist damit garantiert?"
+optionen = [
+  "Die Verbindung zu genau dieser Domain ist verschlüsselt",
+  "Die Webseite ist seriös und kein Betrug",
+  "Die Webseite ist frei von Schadsoftware",
+  "Eine Behörde hat die Webseite und ihren Betreiber geprüft",
+]
+richtig = 0
+erklaerung = "HTTPS verschlüsselt die Verbindung und stellt sicher, dass du wirklich mit der angezeigten Domain sprichst. Ob hinter der Domain ein ehrlicher Laden oder ein Betrüger steckt, sagt es nicht. Zertifikate gibt es kostenlos, auch Phishing-Seiten haben HTTPS."
+
+[[frage]]
+id = "s2-phishing-merkmal"
+typ = "auswahl"
+text = "Welches ist ein typisches Warnzeichen für eine Phishing-Nachricht?"
+optionen = [
+  "Zeitdruck wie „Ihr Konto wird in 24 Stunden gesperrt“",
+  "Die Nachricht kommt an einem Werktag während der Geschäftszeiten",
+  "Die Nachricht ist in fehlerfreiem Deutsch geschrieben",
+  "Die Nachricht kommt ohne Anhang und ohne Bilder",
+]
+richtig = 0
+erklaerung = "Phishing arbeitet mit Druck: Angst, Eile, Belohnung. Wer gehetzt wird, prüft weniger genau. Banken und seriöse Shops fordern dich nicht per Link in einer Mail oder SMS auf, dich sofort anzumelden oder Konto- und Zugangsdaten zu bestätigen."
+
+[[frage]]
+id = "s2-phishing-reaktion"
+typ = "auswahl"
+text = "Du bekommst eine SMS „deiner Bank“ mit einem Link, um das Konto zu entsperren. Was ist am sichersten?"
+optionen = [
+  "Den Link nicht öffnen, sondern die Banking-App oder die bekannte Adresse aufrufen",
+  "Den Link öffnen und die Seite ansehen, ohne Daten einzugeben",
+  "Auf die SMS antworten und beim Absender nachfragen, ob sie echt ist",
+  "Den Link öffnen, wenn die Seite mit https und Schloss-Symbol erscheint",
+]
+richtig = 0
+erklaerung = "Der sichere Weg führt nie über den Link in der Nachricht, sondern über einen Weg, den du selbst kennst. Gibt es wirklich ein Problem, siehst du es dort auch. Eine Antwort landet beim Absender, also womöglich beim Betrüger, und https sagt nichts über die Echtheit."
+
+[[frage]]
+id = "s2-updates"
+typ = "auswahl"
+text = "Warum sind Sicherheitsupdates wichtig?"
+optionen = [
+  "Sie schließen bekannte Lücken, die Angreifer sonst ausnutzen",
+  "Sie machen das Gerät vor allem schneller",
+  "Sie bringen nur neue Funktionen",
+  "Sie löschen alte und unnötige Dateien, um Speicherplatz zu schaffen",
+]
+richtig = 0
+erklaerung = "Sobald ein Update erscheint, können Angreifer daraus ablesen, welche Lücke geschlossen wurde, und suchen gezielt nach Geräten ohne Update. Je länger man wartet, desto größer das Risiko."
+
+[[frage]]
+id = "s2-backup-321"
+typ = "zahl"
+text = "Die 3-2-1-Regel für Backups: Wie viele Kopien deiner Daten sollen es insgesamt sein?"
+loesung = 3
+einheit = "Kopien"
+erklaerung = "3 Kopien (das Original mitgezählt), auf 2 verschiedenen Speichermedien, davon 1 außer Haus. So überstehen die Daten einen Defekt, einen Diebstahl oder einen Wohnungsbrand."
+
+[[frage]]
+id = "s2-backup-getrennt"
+typ = "auswahl"
+text = "Warum sollte mindestens eine Sicherungskopie vom Computer getrennt aufbewahrt werden?"
+optionen = [
+  "Erpressungssoftware verschlüsselt sonst auch die angeschlossenen Sicherungen",
+  "Weil USB-Festplatten sonst überhitzen",
+  "Weil Backups sonst doppelt so viel Platz brauchen",
+  "Weil das Betriebssystem keine zwei Laufwerke gleichzeitig verwalten kann",
+]
+richtig = 0
+erklaerung = "Erpressungssoftware (Ransomware) verschlüsselt alles, was sie erreicht, auch dauerhaft angeschlossene Laufwerke. Eine getrennte Kopie (offline) ist für sie unerreichbar, solange sie nicht angeschlossen ist. Deshalb die Festplatte nach dem Sichern wieder abstecken."
+
+[[frage]]
+id = "cybersecurity-basic-offenes-wlan"
+typ = "auswahl"
+text = "Du sitzt in einem Café und das WLAN hat kein Passwort. Welches Risiko ist damit verbunden?"
+optionen = [
+  "Unverschlüsselte Inhalte können andere in Reichweite mitlesen",
+  "Das Handy bekommt dadurch automatisch einen Virus",
+  "Das Datenvolumen des Handy-Vertrags ist sofort aufgebraucht",
+  "Der Router des Cafés kann auf deine Fotos zugreifen",
+]
+richtig = 0
+erklaerung = "Ohne Passwort ist der Funkverkehr in der Regel nicht verschlüsselt. Wer in Reichweite ist, kann mitlesen, was nicht anderweitig geschützt ist, etwa durch HTTPS. Zudem kann jemand ein gleichnamiges WLAN aufstellen, mit dem sich dein Handy dann statt mit dem echten verbindet. Für sensible Dinge wie Online-Banking nimmst du besser das Mobilfunknetz."
+
+[[frage]]
+id = "cybersecurity-basic-bildschirmsperre"
+typ = "auswahl"
+text = "Wozu dient die Bildschirmsperre (PIN, Muster oder Fingerabdruck) am Handy?"
+optionen = [
+  "Fremde kommen bei Verlust oder Diebstahl nicht ohne Weiteres an deine Daten",
+  "Sie schützt dich vor Phishing-Nachrichten, die du per SMS oder Mail bekommst",
+  "Sie verschlüsselt das WLAN, mit dem das Handy verbunden ist",
+  "Sie verhindert, dass Apps im Hintergrund Updates herunterladen",
+]
+richtig = 0
+erklaerung = "Die Sperre hält Fremde vom Zugriff auf das Gerät ab, wenn es verloren geht oder unbeaufsichtigt liegt. Gegen Phishing hilft sie nicht: Darauf fällt man herein, während man das Handy selbst entsperrt benutzt."
+
+[[frage]]
+id = "cybersecurity-basic-usb-fund"
+typ = "auswahl"
+text = "Du findest auf einem Parkplatz einen USB-Stick. Was ist am klügsten?"
+optionen = [
+  "Ihn nicht an den eigenen Computer stecken",
+  "Ihn einstecken, um mit den Dateien den Besitzer zu finden",
+  "Ihn einstecken, aber nur die Fotos darauf ansehen",
+  "Ihn einstecken, wenn ein Virenscanner läuft",
+]
+richtig = 0
+erklaerung = "Ein fremder Stick kann Schadsoftware enthalten, und manche Sticks geben sich beim Einstecken als Tastatur aus und tippen Befehle ein. Ein Virenscanner erkennt das nicht zuverlässig. Wer den Stick abgeben möchte, gibt ihn ungeöffnet am Fundbüro ab."
+
+[[frage]]
+id = "cybersecurity-basic-app-berechtigung"
+typ = "auswahl"
+text = "Eine Taschenlampen-App verlangt Zugriff auf deine Kontakte und das Mikrofon. Was ist die richtige Reaktion?"
+optionen = [
+  "Die Berechtigungen verweigern, denn eine Taschenlampe braucht keine davon",
+  "Erlauben, weil Apps aus dem App-Store geprüft und damit sicher sind",
+  "Das Mikrofon erlauben, die Kontakte aber verweigern",
+  "Zustimmen, weil die Berechtigung nach einem Tag von selbst abläuft",
+]
+richtig = 0
+erklaerung = "Eine Taschenlampe braucht für ihren Zweck weder Kontakte noch Mikrofon. Verlangt eine App mehr, als sie für ihre Aufgabe braucht, ist das ein Warnzeichen. Auch in App-Stores gibt es Apps, die Daten sammeln. Berechtigungen erteilst du nur, wenn sie zum Zweck der App passen."
+
+[[frage]]
+id = "cybersecurity-basic-fake-warnung"
+typ = "auswahl"
+text = "Beim Surfen erscheint ein Fenster: „Ihr Gerät ist infiziert! Rufen Sie sofort diese Nummer an.“ Was tust du?"
+optionen = [
+  "Den Tab schließen, nicht anrufen und nichts installieren",
+  "Die Nummer anrufen, denn die Mitarbeiter dort helfen beim Entfernen",
+  "Das angebotene Reinigungsprogramm herunterladen",
+  "Auf „Jetzt scannen“ klicken, um die Infektion zu prüfen",
+]
+richtig = 0
+erklaerung = "Eine Webseite kann nicht feststellen, ob dein Gerät infiziert ist. Solche Fenster sind Fälschungen, die Angst machen sollen. Wer anruft, gerät an Betrüger, die Fernzugriff oder Geld verlangen. Das angebotene Programm ist meist selbst die Schadsoftware. Lässt sich der Tab nicht schließen, beende den Browser ganz."
+
+[[frage]]
+id = "cybersecurity-basic-begriffe"
+typ = "zuordnen"
+text = "Ordne den Begriff seiner Bedeutung zu."
+paare = [
+  ["Phishing", "Gefälschte Nachricht, die dich zur Preisgabe von Zugangsdaten bringen will"],
+  ["Backup", "Kopie der Daten für den Notfall"],
+  ["Sicherheitsupdate", "Korrektur, die eine bekannte Sicherheitslücke schließt"],
+  ["WPA3", "Verschlüsselung für das WLAN"],
+]
+erklaerung = "Phishing zielt auf deine Zugangsdaten, indem es sich als vertrauenswürdig ausgibt. Ein Backup rettet Daten nach Verlust oder Defekt. Ein Sicherheitsupdate schließt Lücken, die Angreifer sonst ausnutzen. WPA3 sorgt dafür, dass der Funkverkehr im WLAN verschlüsselt ist."
+
+[[frage]]
+id = "cybersecurity-basic-aehnliche-domain"
+typ = "auswahl"
+text = "Eine Mail des „Beispiel-Shops“ führt zu https://beispie1-shop.de. Was ist an dieser Adresse auffällig?"
+optionen = [
+  "Statt des l steht eine Ziffer 1, es ist eine andere Domain",
+  "Das https davor, denn echte Shops nutzen nur http",
+  "Der Bindestrich im Namen, denn der ist in Domains nicht erlaubt",
+  "Die Endung .de, denn sie ist für Behörden reserviert",
+]
+richtig = 0
+erklaerung = "Schon ein einziges abweichendes Zeichen ergibt eine völlig andere Domain, die jeder registrieren kann. Betrüger wählen solche Look-alikes, weil man sie beim schnellen Lesen übersieht. Vergleiche Adressen deshalb Zeichen für Zeichen oder rufe den Shop selbst über deine Lesezeichen auf."
+
+[[frage]]
+id = "cybersecurity-basic-passwort-moeglichkeiten"
+typ = "rechnen"
+art = "moeglichkeiten"
+vorrat = 26
+laenge_von = 2
+laenge_bis = 2
+hinweis = "Mit jedem zusätzlichen zufälligen Zeichen wächst die Zahl der Möglichkeiten auf das 26-Fache. Darum ist Länge so wirksam."
+demo = "passwort-rechner"
+
+[[frage]]
+id = "cybersecurity-basic-backup-test"
+typ = "auswahl"
+text = "Wann kannst du dich auf ein Backup verlassen?"
+optionen = [
+  "Wenn du ausprobiert hast, dass sich Daten daraus wiederherstellen lassen",
+  "Wenn die Sicherung besonders groß ist",
+  "Wenn die Kopie auf demselben Laufwerk liegt wie das Original",
+  "Wenn die Sicherung einmal angelegt wurde, ganz ohne Prüfung",
+]
+richtig = 0
+erklaerung = "Ein Backup zählt erst, wenn die Wiederherstellung klappt. Sicherungen können unbemerkt unvollständig oder defekt sein. Eine Kopie auf demselben Laufwerk geht mit dem Original verloren, etwa bei einem Defekt. Probiere es deshalb ab und zu an einer einzelnen Datei aus."
+
+[[frage]]
+id = "cybersecurity-basic-reaktionen"
+typ = "zuordnen"
+text = "Ordne jeder Situation die richtige Reaktion zu."
+paare = [
+  ["Fremder USB-Stick gefunden", "Nicht einstecken"],
+  ["Update ist verfügbar", "Zeitnah installieren"],
+  ["Backup ist angelegt", "Wiederherstellung einmal testen"],
+  ["Browser meldet plötzlich „Ihr PC ist infiziert“", "Seite schließen, nichts anrufen"],
+]
+erklaerung = "Alle vier Reaktionen kosten wenig und verhindern viel. Fremde Sticks und Fake-Warnungen sind Wege, Schadsoftware einzuschleusen. Updates schließen Lücken, die Angreifer sonst ausnutzen. Ein Backup ist erst dann etwas wert, wenn sich Daten daraus zurückholen lassen."

@@ -1,5 +1,8 @@
 //! Eine einzelne Quizfrage und die Prüfung, ob eine Antwort stimmt.
 
+use crate::rechnen::Art;
+use crate::raster::{Grad, Thema};
+
 /// Was bei einer Frage zu tun ist. Ein `enum` ist in Rust ein Typ mit
 /// mehreren Varianten, und jede Variante darf eigene Daten tragen.
 /// So kann eine Zahl-Frage keine `optionen` haben: Der Compiler verhindert es.
@@ -11,6 +14,10 @@ pub enum Aufgabe {
     Zuordnen { paare: Vec<(String, String)> },
     /// Eine ganze Zahl eintippen.
     Zahl { loesung: i64, einheit: Option<String> },
+    /// Eine Vorlage für eine Rechenfrage. Sie hat noch keine Zahlen: Erst
+    /// `rechnen::konkretisiere` macht daraus mit einem Startwert eine gewöhnliche
+    /// Zahl-Frage. Darum gibt es dafür keine Antwort zu prüfen.
+    Rechnen { art: Art },
 }
 
 /// Eine Quizfrage. `Option<String>` heißt: Es gibt einen Text oder keinen (`None`).
@@ -18,8 +25,9 @@ pub enum Aufgabe {
 #[derive(Debug, Clone, PartialEq)]
 pub struct Frage {
     pub id: String,
-    pub stufe: u8,
-    pub thema: String,
+    /// In welchem Feld des Rasters die Frage liegt: Thema und Schwierigkeitsgrad.
+    pub thema: Thema,
+    pub grad: Grad,
     pub text: String,
     pub aufgabe: Aufgabe,
     pub erklaerung: String,
@@ -49,18 +57,47 @@ pub fn ist_richtig(frage: &Frage, antwort: &Antwort) -> bool {
                 && zuordnung.iter().enumerate().all(|(links, rechts)| links == *rechts)
         }
         (Aufgabe::Zahl { loesung, .. }, Antwort::Zahl(eingabe)) => eingabe == loesung,
+        // Eine Vorlage wird nie direkt beantwortet, geprüft wird die konkretisierte Frage.
+        (Aufgabe::Rechnen { .. }, _) => false,
         // Jede andere Kombination (z. B. Zahl-Antwort auf Auswahl-Frage) ist falsch.
         _ => false,
     }
 }
 
 /// Liest eine eingetippte Zahl und toleriert Leerzeichen und Tausenderpunkte.
-/// Gibt `None` zurück, wenn es keine ganze Zahl ist. Dann gilt das noch nicht als Antwort.
+/// Ein Punkt gilt nur als Tausendertrenner, wenn jede Gruppe nach der ersten genau
+/// 3 Ziffern hat (`1.024`, `12.345.678`). Sonst, und bei jedem Komma, ist es keine
+/// ganze Zahl: `1.5`, `2.0` und `1,5` ergeben `None`. Dann gilt das noch nicht als Antwort.
 pub fn parse_zahl(eingabe: &str) -> Option<i64> {
-    let bereinigt: String = eingabe
+    let ohne_leer: String = eingabe
         .chars()
-        .filter(|zeichen| !matches!(zeichen, ' ' | '.' | '\u{202F}' | '\u{00A0}'))
+        .filter(|zeichen| !matches!(zeichen, ' ' | '\u{202F}' | '\u{00A0}'))
         .collect();
+    if ohne_leer.contains(',') {
+        return None;
+    }
+    let mut gruppen = ohne_leer.split('.');
+    // `split` liefert immer mindestens ein Stück.
+    let erste = gruppen.next()?;
+    let mut bereinigt = String::from(erste);
+    let ziffern = erste.strip_prefix('-').unwrap_or(erste);
+    // Kommt nach der ersten Gruppe noch ein Punkt, muss die erste Gruppe 1 bis 3 Ziffern
+    // haben und darf nicht mit 0 beginnen (sonst waere `0.024` eine Dezimalzahl).
+    let hat_punkt = ohne_leer.contains('.');
+    if hat_punkt
+        && (ziffern.is_empty()
+            || ziffern.len() > 3
+            || ziffern.starts_with('0')
+            || !ziffern.chars().all(|zeichen| zeichen.is_ascii_digit()))
+    {
+        return None;
+    }
+    for gruppe in gruppen {
+        if gruppe.len() != 3 || !gruppe.chars().all(|zeichen| zeichen.is_ascii_digit()) {
+            return None;
+        }
+        bereinigt.push_str(gruppe);
+    }
     // `.ok()` macht aus einem `Result` (Erfolg oder Fehler) eine `Option` (Wert oder nichts).
     bereinigt.parse().ok()
 }
@@ -72,8 +109,8 @@ mod tests {
     fn frage_mit(aufgabe: Aufgabe) -> Frage {
         Frage {
             id: "test".into(),
-            stufe: 1,
-            thema: "Test".into(),
+            thema: Thema::Computer,
+            grad: Grad::Basic,
             text: "Testfrage?".into(),
             aufgabe,
             erklaerung: "Weil.".into(),
@@ -116,6 +153,12 @@ mod tests {
     }
 
     #[test]
+    fn vorlage_ist_nie_richtig() {
+        let f = frage_mit(Aufgabe::Rechnen { art: Art::BinaerZuDezimal { bits: 4 } });
+        assert!(!ist_richtig(&f, &Antwort::Zahl(0)));
+    }
+
+    #[test]
     fn antwort_falscher_typ_ist_falsch() {
         assert!(!ist_richtig(&auswahl(), &Antwort::Zahl(0)));
     }
@@ -131,5 +174,19 @@ mod tests {
         assert_eq!(parse_zahl("   "), None);
         assert_eq!(parse_zahl("abc"), None);
         assert_eq!(parse_zahl("12a"), None);
+        assert_eq!(parse_zahl("1.5"), None);
+        assert_eq!(parse_zahl("1,5"), None);
+        assert_eq!(parse_zahl("2.0"), None);
+        assert_eq!(parse_zahl("12.345.678"), Some(12345678));
+        assert_eq!(parse_zahl("1.024"), Some(1024));
+        assert_eq!(parse_zahl(".024"), None);
+        assert_eq!(parse_zahl("0.024"), None);
+        assert_eq!(parse_zahl("-0.5"), None);
+        assert_eq!(parse_zahl("1234.567"), None);
+        assert_eq!(parse_zahl("-1.024"), Some(-1024));
+        assert_eq!(parse_zahl("1..024"), None);
+        assert_eq!(parse_zahl("1."), None);
+        assert_eq!(parse_zahl("1.0245"), None);
+        assert_eq!(parse_zahl("1\u{00A0}024"), Some(1024));
     }
 }

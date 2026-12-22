@@ -1,23 +1,11 @@
-//! Startseite: Stufen mit Fortschritt, Runde starten, Werkstatt, Lernstand sichern.
+//! Startseite: Raster aus Themen und Graden, Runde starten, Werkstatt, Lernstand sichern.
 
 use leptos::prelude::*;
-use quiz_kern::freischaltung::{fortschritt, offene_stufe};
+use quiz_kern::freischaltung::{fortschritt, ist_offen};
+use quiz_kern::raster::{Grad, Thema};
 
 use crate::app::{Seite, Zustand};
 use crate::speicher::{ist_hell, setze_hell};
-
-/// Die Namen der Stufen laut Entwurf. Angezeigt werden nur Stufen, die schon Fragen haben.
-pub fn stufen_titel(stufe: u8) -> &'static str {
-    match stufe {
-        1 => "Grundlagen",
-        2 => "Alltag im Netz",
-        3 => "Wie das Netz funktioniert",
-        4 => "Technik dahinter",
-        5 => "Angriffe und Abwehr",
-        6 => "Wie Bitcoin Core gebaut ist",
-        _ => "",
-    }
-}
 
 #[component]
 pub fn Start() -> impl IntoView {
@@ -29,17 +17,21 @@ pub fn Start() -> impl IntoView {
         hell.set(neu);
     };
 
-    // (Stufe, offen?, gelernt, gesamt) für jede Stufe mit Fragen. Wird neu berechnet,
-    // wenn sich der Lernstand ändert, weil `z.stand.with` ihn liest.
-    let stufen = move || {
+    // Eine Zeile pro Thema, darin drei Zellen. Läuft neu, wenn sich der Lernstand ändert.
+    let zeilen = move || {
         z.stand.with(|stand| {
             z.fragen.with_value(|fragen| {
-                let offen = offene_stufe(fragen, stand);
-                let hoechste = fragen.iter().map(|frage| frage.stufe).max().unwrap_or(1);
-                (1..=hoechste)
-                    .map(|stufe| {
-                        let (gelernt, gesamt) = fortschritt(fragen, stand, stufe);
-                        (stufe, stufe <= offen, gelernt, gesamt)
+                Thema::ALLE
+                    .iter()
+                    .map(|&thema| {
+                        let zellen = Grad::ALLE
+                            .iter()
+                            .map(|&grad| {
+                                let (gelernt, gesamt) = fortschritt(fragen, stand, thema, grad);
+                                (grad, ist_offen(fragen, stand, thema, grad), gelernt, gesamt)
+                            })
+                            .collect::<Vec<_>>();
+                        (thema, zellen)
                     })
                     .collect::<Vec<_>>()
             })
@@ -48,31 +40,48 @@ pub fn Start() -> impl IntoView {
 
     view! {
         <h1>"Cyberquiz"</h1>
-        <p class="unterzeile">"Computer, Netzwerk, Sicherheit: von den Grundlagen aufwärts."</p>
-        <ul class="stufen">
+        <p class="unterzeile">"Fünf Themen, jedes von Basic bis Expert."</p>
+        <button class="haupt" on:click=move |_| z.starte_runde()>"Runde starten"</button>
+        <div class="raster">
+            <div class="raster-kopf">
+                <span></span>
+                {Grad::ALLE.iter().map(|grad| view! { <span>{grad.titel()}</span> }).collect_view()}
+            </div>
             {move || {
-                stufen()
+                zeilen()
                     .into_iter()
-                    .map(|(stufe, offen, gelernt, gesamt)| {
-                        let prozent = if gesamt > 0 { gelernt * 100 / gesamt } else { 0 };
-                        let rechts = if offen { format!("{gelernt} / {gesamt} sicher") } else { "🔒 gesperrt".into() };
+                    .map(|(thema, zellen)| {
                         view! {
-                            <li class=if offen { "stufe" } else { "stufe gesperrt" }>
-                                <div class="stufe-kopf">
-                                    <span>{format!("Stufe {stufe} · {}", stufen_titel(stufe))}</span>
-                                    <span class="klein">{rechts}</span>
-                                </div>
-                                <div class="balken">
-                                    <div class="balken-fuellung" style=format!("width: {prozent}%")></div>
-                                </div>
-                            </li>
+                            <div class="raster-zeile">
+                                <span class="raster-thema">{thema.titel()}</span>
+                                {zellen
+                                    .into_iter()
+                                    .map(|(_, offen, gelernt, gesamt)| {
+                                        if gesamt == 0 {
+                                            view! { <span class="zelle leer">"–"</span> }.into_any()
+                                        } else if !offen {
+                                            view! { <span class="zelle gesperrt">"🔒"</span> }.into_any()
+                                        } else {
+                                            let prozent = gelernt * 100 / gesamt;
+                                            view! {
+                                                <span class="zelle">
+                                                    <span class="balken">
+                                                        <span class="balken-fuellung" style=format!("width: {prozent}%")></span>
+                                                    </span>
+                                                    <span class="klein">{format!("{gelernt}/{gesamt}")}</span>
+                                                </span>
+                                            }
+                                            .into_any()
+                                        }
+                                    })
+                                    .collect_view()}
+                            </div>
                         }
                     })
                     .collect_view()
             }}
-        </ul>
-        <p class="klein">"„Sicher“ heißt: an zwei verschiedenen Tagen richtig. Bei 80 % öffnet sich die nächste Stufe."</p>
-        <button class="haupt" on:click=move |_| z.starte_runde()>"Runde starten"</button>
+        </div>
+        <p class="klein">"„Sicher“ heißt: an zwei verschiedenen Tagen richtig. Bei 80 % öffnet sich der nächste Grad des Themas."</p>
         <nav class="unten">
             <button class="link" on:click=move |_| z.seite.set(Seite::Werkstatt(None))>"Werkstatt"</button>
             <button class="link" on:click=move |_| z.seite.set(Seite::Sichern)>"Lernstand sichern"</button>

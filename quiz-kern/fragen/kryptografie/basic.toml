@@ -1,0 +1,158 @@
+# Kryptografie · Basic
+# Typen: auswahl (4 Optionen, richtig = Index ab 0), zuordnen (paare), zahl (loesung)
+
+[[frage]]
+id = "kryptografie-basic-leistung"
+typ = "auswahl"
+text = "Anna schickt Ben eine verschlüsselte Nachricht. Jemand fängt sie unterwegs ab. Was bringt ihm das, wenn er den Schlüssel nicht hat?"
+optionen = ["Er sieht nur unlesbare Zeichen und kann den Inhalt nicht verstehen", "Er kann den Inhalt lesen, aber nicht verändern", "Er sieht, wer die Nachricht geschrieben hat, aber nicht, wohin sie geht", "Er kann sie lesen, weil Verschlüsselung nur den Absender versteckt"]
+richtig = 0
+erklaerung = "Verschlüsselung macht aus lesbarem Text (Klartext) eine unlesbare Zeichenfolge (Geheimtext). Wer den Schlüssel nicht hat, kann den Inhalt nicht lesen. Das nennt man Vertraulichkeit. Dass eine Nachricht unterwegs war und wie lang sie ist, sieht er trotzdem."
+
+[[frage]]
+id = "kryptografie-basic-begriffe"
+typ = "zuordnen"
+text = "Ordne die Begriffe zu."
+paare = [["Klartext", "die lesbare Nachricht vor dem Verschlüsseln"], ["Geheimtext", "das unlesbare Ergebnis nach dem Verschlüsseln"], ["Schlüssel", "die Angabe, ohne die man nicht entschlüsseln kann"], ["Entschlüsseln", "aus dem Geheimtext mit dem Schlüssel wieder den Klartext machen"]]
+erklaerung = "Der Klartext geht in das Verfahren hinein, der Geheimtext kommt heraus. Das Verfahren selbst kann bekannt sein. Geheim bleibt der Schlüssel zum Entschlüsseln, und nur mit ihm führt der Weg vom Geheimtext zurück zum Klartext."
+
+[[frage]]
+id = "kryptografie-basic-caesar-verschieben"
+typ = "auswahl"
+text = "Bei der Caesar-Verschlüsselung wird jeder Buchstabe um eine feste Zahl im Alphabet nach vorn geschoben (A, B, C, D, E, F, G, …). Wie lautet das Wort BAD bei einer Verschiebung um 3?"
+optionen = ["EDG", "CBE", "YXA", "DCF"]
+richtig = 0
+erklaerung = "Jeder Buchstabe rückt drei Stellen weiter: B wird E, A wird D, D wird G. Die Zahl 3 ist hier der Schlüssel. Wer sie kennt, schiebt einfach drei Stellen zurück und erhält BAD."
+
+[[frage]]
+id = "kryptografie-basic-caesar-entschluesseln"
+typ = "auswahl"
+text = "Du erhältst den Geheimtext IBVT. Er wurde mit der Caesar-Verschiebung um 1 erzeugt (jeder Buchstabe eine Stelle nach vorn). Wie lautet der Klartext?"
+optionen = ["HAUS", "JCWU", "IAVS", "GZTR"]
+richtig = 0
+erklaerung = "Zum Entschlüsseln gehst du jeden Buchstaben eine Stelle zurück: I wird H, B wird A, V wird U, T wird S. Das ergibt HAUS. JCWU entsteht, wenn man in die falsche Richtung schiebt."
+
+[[frage]]
+id = "kryptografie-basic-caesar-verschiebungen"
+typ = "zahl"
+text = "Das Alphabet hat 26 Buchstaben. Wie viele verschiedene Caesar-Verschiebungen gibt es, die einen Text wirklich verändern (Verschiebung um 0 oder um 26 lässt ihn unverändert)?"
+loesung = 25
+erklaerung = "Verschoben werden kann um 1 bis 25 Stellen. Schon bei 26 steht jeder Buchstabe wieder an seinem Platz. Weil es so wenige Möglichkeiten gibt, kann man alle in Minuten von Hand durchprobieren. Darum ist das Verfahren für echte Sicherheit unbrauchbar."
+
+[[frage]]
+id = "kryptografie-basic-brute-force"
+typ = "auswahl"
+text = "Was bedeutet „Brute Force“ (rohe Gewalt) bei einer Verschlüsselung?"
+optionen = ["Alle möglichen Schlüssel der Reihe nach ausprobieren, bis der Text lesbar wird", "Den Computer des Empfängers mit Gewalt übernehmen und dort mitlesen", "Die Nachricht so oft erneut senden, bis sie beim Empfänger ankommt", "Den Geheimtext so lange verändern, bis er lesbar wird, ohne Schlüssel zu nutzen"]
+richtig = 0
+erklaerung = "Bei Brute Force wird nicht geschickt gerechnet, sondern systematisch durchprobiert. Ob das gelingt, hängt davon ab, wie viele Schlüssel es gibt: bei der Caesar-Verschiebung sind es 25, bei modernen Verfahren so viele, dass das Durchprobieren praktisch unmöglich ist."
+
+[[frage]]
+id = "kryptografie-basic-schluessellaenge"
+typ = "auswahl"
+text = "Zwei Verschlüsselungen arbeiten mit demselben Verfahren. Der Schlüssel der zweiten ist ein Bit länger. Wie ändert sich der Aufwand, wenn man alle Schlüssel durchprobiert?"
+optionen = ["Er verdoppelt sich", "Er steigt nur um einen einzigen Versuch", "Er bleibt gleich", "Er verzehnfacht sich"]
+richtig = 0
+erklaerung = "Jedes zusätzliche Bit verdoppelt die Zahl der möglichen Schlüssel: 2 Möglichkeiten pro Stelle. Zehn Bit mehr bedeuten daher etwa tausendmal so viele Schlüssel. Deshalb sind lange Schlüssel so wirksam gegen Durchprobieren."
+
+[[frage]]
+id = "kryptografie-basic-schluessel-weg"
+typ = "auswahl"
+text = "Ben hat seine Daten mit einem guten, modernen Verfahren verschlüsselt. Nun hat er den Schlüssel verloren und keine Kopie davon. Was ist die Folge?"
+optionen = ["Die Daten sind praktisch für immer verloren", "Der Hersteller des Programms kann sie jederzeit wieder öffnen", "Die Daten werden nach einiger Zeit automatisch entschlüsselt", "Mit einem neuen, selbst gewählten Schlüssel lassen sie sich öffnen"]
+richtig = 0
+erklaerung = "Genau das macht gute Verschlüsselung aus: Ohne den richtigen Schlüssel kommt niemand an die Daten, auch nicht der Hersteller des Programms. Eine Hintertür für Notfälle würde die Sicherheit für alle schwächen. Deshalb gehört der Schlüssel (oder das Passwort, aus dem er entsteht) gut aufbewahrt, am besten mit einer Kopie."
+
+[[frage]]
+id = "kryptografie-basic-schluessel-passwort"
+typ = "auswahl"
+text = "Was ist der Unterschied zwischen einem Schlüssel und einem Passwort?"
+optionen = ["Der Schlüssel ist eine lange Zahl, das Passwort ein merkbarer Text, aus dem sie oft entsteht", "Der Schlüssel ist ein merkbarer Text, das Passwort eine lange Zahl, die das Programm erzeugt", "Beides ist dasselbe, bei Programmen heißt es Schlüssel und bei Webseiten Passwort", "Der Schlüssel liegt beim Anbieter, das Passwort bleibt gespeichert auf deinem Gerät"]
+richtig = 0
+erklaerung = "Verschlüsselungsverfahren rechnen mit einem Schlüssel aus vielen Bits. Merken kann man sich so etwas nicht, deshalb tippt man ein Passwort ein, und das Programm macht daraus den Schlüssel oder schließt damit einen gespeicherten Schlüssel auf. Das Passwort ist damit oft die schwächste Stelle."
+
+[[frage]]
+id = "kryptografie-basic-schwaches-passwort"
+typ = "auswahl"
+text = "Eine Datei ist mit einem starken Verfahren verschlüsselt, das Passwort lautet aber „1234“. Wo liegt das Problem?"
+optionen = ["Angreifer probieren zuerst naheliegende Passwörter, statt alle Schlüssel durchzugehen", "Das Verfahren funktioniert mit so kurzen Passwörtern nicht richtig", "Die Datei lässt sich mit einem so einfachen Passwort nicht mehr öffnen", "Es gibt kein Problem, denn das starke Verfahren schützt auch einfache Passwörter"]
+richtig = 0
+erklaerung = "Die Kette ist nur so stark wie ihr schwächstes Glied. Ein einfaches Passwort steht auf jeder Liste häufiger Passwörter und wird zuerst probiert. Das starke Verfahren nützt dann nichts, weil nicht der Schlüssel erraten werden muss, sondern nur das Passwort."
+
+[[frage]]
+id = "kryptografie-basic-verfahren-bekannt"
+typ = "auswahl"
+text = "Moderne Verschlüsselungsverfahren sind öffentlich beschrieben, und Fachleute weltweit dürfen sie untersuchen. Warum ist das kein Sicherheitsproblem?"
+optionen = ["Die Sicherheit hängt am geheimen Schlüssel, nicht am Verfahren", "Die Beschreibung ist verschlüsselt, damit Angreifer sie nicht lesen können", "Die Beschreibung enthält absichtlich falsche Angaben zur Täuschung", "Das Verfahren wird bei jeder Nachricht neu erfunden und angepasst"]
+richtig = 0
+erklaerung = "Ein öffentliches Verfahren wird von vielen Fachleuten auf Schwächen untersucht. Hält es jahrelang stand, kann man ihm eher trauen als einem geheimen Eigenbau, den niemand prüfen konnte. Bekannt sein darf alles außer dem Schlüssel."
+
+[[frage]]
+id = "kryptografie-basic-hash-oder-verschluesselung"
+typ = "auswahl"
+text = "Was unterscheidet einen Hash von einer Verschlüsselung?"
+optionen = ["Eine Verschlüsselung lässt sich mit dem Schlüssel umkehren, ein Hash ist dafür nicht gedacht", "Ein Hash braucht einen geheimen Schlüssel, eine Verschlüsselung kommt ohne aus", "Ein Hash wird mit der Länge der Daten immer länger", "Ein Hash ist eine Verschlüsselung, die für besonders große Dateien gedacht ist"]
+richtig = 0
+erklaerung = "Verschlüsseln und Entschlüsseln sind zwei Richtungen desselben Wegs, der Schlüssel öffnet sie. Ein Hash ist ein kurzer Fingerabdruck der Daten, aus dem man die Daten nicht zurückgewinnen soll. Er braucht keinen Schlüssel, und er ist meist viel kürzer als große Daten."
+
+[[frage]]
+id = "kryptografie-basic-hash-pruefsumme"
+typ = "auswahl"
+text = "Auf einer Download-Seite steht neben der Datei ein Hash-Wert („Prüfsumme“). Wozu dient er?"
+optionen = ["Du berechnest den Hash der Datei und vergleichst ihn, so siehst du Veränderungen", "Mit dem Hash kannst du die Datei nach dem Download entschlüsseln", "Der Hash beschleunigt den Download, weil weniger Daten fließen", "Der Hash verrät, ob die Datei Viren oder Schadsoftware enthält"]
+richtig = 0
+erklaerung = "Stimmen beide Werte überein, ist die Datei genau die, zu der der angegebene Hash gehört. Weicht er ab, wurde sie verändert, etwa durch einen Übertragungsfehler. Gegen Fälschung hilft das nur, wenn der Hash aus einer Quelle stammt, der du traust: Wer die Seite kontrolliert, kann Datei und Hash zugleich austauschen. Über Viren sagt der Hash nichts."
+
+[[frage]]
+id = "kryptografie-basic-sym-asym"
+typ = "auswahl"
+text = "Was kennzeichnet die symmetrische Verschlüsselung?"
+optionen = ["Zum Ver- und Entschlüsseln dient derselbe geheime Schlüssel", "Es gibt zwei Schlüssel, die man beide öffentlich verteilt", "Es wird gar kein Schlüssel verwendet", "Der Schlüssel ist nur für den Absender bekannt, nicht für den Empfänger"]
+richtig = 0
+erklaerung = "Bei symmetrischen Verfahren besitzen beide Seiten denselben Schlüssel. Das ist schnell, aber der Schlüssel muss zuerst sicher zum anderen kommen. Genau dieses Problem lösen die asymmetrischen Verfahren mit einem Schlüsselpaar."
+
+[[frage]]
+id = "kryptografie-basic-schluesselpaar"
+typ = "auswahl"
+text = "Anna will Ben mit einem asymmetrischen Verfahren eine Nachricht schicken, die nur er lesen kann. Womit verschlüsselt sie?"
+optionen = ["Mit Bens öffentlichem Schlüssel", "Mit Bens privatem Schlüssel", "Mit ihrem eigenen privaten Schlüssel", "Mit einem Schlüssel, den sie Ben vorher geheim zuschicken muss"]
+richtig = 0
+erklaerung = "Jeder Teilnehmer hat ein Schlüsselpaar. Der öffentliche Schlüssel darf jeder kennen (wie ein Briefkasten, in den jeder einwerfen kann). Den Inhalt öffnen kann nur der private Schlüssel, den Ben nie weitergibt. So muss vorab kein Geheimnis ausgetauscht werden."
+
+[[frage]]
+id = "kryptografie-basic-verfahren-zuordnen"
+typ = "zuordnen"
+text = "Ordne den Verfahren ihre Eigenschaft zu."
+paare = [["Symmetrische Verschlüsselung", "ein gemeinsamer geheimer Schlüssel"], ["Asymmetrische Verschlüsselung", "Schlüsselpaar aus öffentlichem und privatem Schlüssel"], ["Hash", "kurzer Fingerabdruck, kein Schlüssel nötig"]]
+erklaerung = "Die ersten beiden Verfahren verschlüsseln und lassen sich mit dem passenden Schlüssel umkehren. Der Hash ist keine Verschlüsselung, sondern ein Fingerabdruck."
+
+[[frage]]
+id = "kryptografie-basic-ende-zu-ende"
+typ = "auswahl"
+text = "Ein Messenger wirbt mit Ende-zu-Ende-Verschlüsselung. Was bedeutet das?"
+optionen = ["Nur Absender und Empfänger können den Inhalt lesen, auch der weiterleitende Anbieter nicht", "Die Nachricht wird nur zwischen dem Anbieter und dem Empfänger verschlüsselt", "Die Nachricht wird nach dem Lesen beim Empfänger automatisch gelöscht", "Nur der Anbieter kann die Nachricht lesen, andere Mitleser aber nicht"]
+richtig = 0
+erklaerung = "„Ende zu Ende“ heißt: Verschlüsselt wird auf dem Gerät des Absenders, entschlüsselt erst auf dem Gerät des Empfängers. Dazwischen, auch auf den Servern des Anbieters, liegt nur Geheimtext. Ohne Ende-zu-Ende könnte der Anbieter mitlesen. Wer wem wann schreibt, sieht er oft trotzdem, und auf den Geräten selbst liegen die Nachrichten lesbar."
+
+[[frage]]
+id = "kryptografie-basic-geraet-verschluesselt"
+typ = "auswahl"
+text = "Ein Dieb baut den Speicherchip aus deinem Handy aus und liest ihn in einem anderen Gerät aus. Was findet er, wenn das Handy verschlüsselt war?"
+optionen = ["Nur unlesbare Daten, denn der Schlüssel bleibt im Handy", "Alle Fotos und Nachrichten, denn die Verschlüsselung gilt nur für den Bildschirm", "Gar nichts, denn die Verschlüsselung löscht den Speicher beim Ausbau", "Nur die Fotos, Nachrichten sind zusätzlich geschützt"]
+richtig = 0
+erklaerung = "Die Bildschirmsperre hält nur am Gerät selbst ab. Erst die Verschlüsselung sorgt dafür, dass der Speicher auch ausgebaut unlesbar ist: Der Schlüssel bleibt im Handy und wird erst durch deine Entsperrung freigegeben. Diebstahl und Schadsoftware verhindert sie nicht."
+
+[[frage]]
+id = "kryptografie-basic-base64"
+typ = "auswahl"
+text = "Aus dem Wort „Hallo“ wird mit Base64 der Text „SGFsbG8=“. Ist das eine Verschlüsselung?"
+optionen = ["Nein, nur eine andere Schreibweise, die jeder ohne Schlüssel zurückwandeln kann", "Ja, denn der Text ist für Menschen nicht mehr lesbar und wirkt geheim", "Ja, aber nur, wenn man das Gleichheitszeichen am Ende weglässt", "Nein, es ist ein Hash, der sich nicht mehr zurückrechnen lässt"]
+richtig = 0
+erklaerung = "Base64 ist eine Kodierung: Daten werden in eine Form gebracht, die sich zum Beispiel in E-Mails gut übertragen lässt. Es gibt kein Geheimnis, und jeder kann sie mit einem frei verfügbaren Programm zurückwandeln. Unlesbar für Menschen heißt nicht verschlüsselt."
+
+[[frage]]
+id = "kryptografie-basic-schutzziele"
+typ = "zuordnen"
+text = "Ordne die Schutzziele der Kryptografie zu."
+paare = [["Vertraulichkeit", "nur Berechtigte können den Inhalt lesen"], ["Integrität", "die Daten wurden unterwegs nicht verändert"], ["Echtheit", "der Absender ist wirklich der, für den er sich ausgibt"]]
+erklaerung = "Kryptografie macht mehr als Geheimhalten. Verschlüsselung sorgt für Vertraulichkeit, Hash-Werte helfen, Veränderungen zu erkennen (Integrität), und mit Schlüsselpaaren lässt sich die Echtheit eines Absenders prüfen. Welches Ziel zählt, hängt vom Fall ab."

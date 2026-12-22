@@ -1,10 +1,13 @@
 //! Eine Lernrunde: welche Fragen drankommen und in welcher Reihenfolge.
 
-use std::collections::VecDeque;
+use std::collections::{HashMap, VecDeque};
 
 use crate::frage::Frage;
-use crate::freischaltung::offene_stufe;
+use crate::freischaltung::ist_offen;
 use crate::lernstand::Lernstand;
+use crate::mischen::mische;
+use crate::raster::Thema;
+use crate::zufall::ableiten;
 
 /// So viele Fragen hat eine Runde höchstens.
 pub const RUNDENLAENGE: usize = 10;
@@ -12,12 +15,20 @@ pub const RUNDENLAENGE: usize = 10;
 /// Nach so vielen anderen Fragen kommt eine falsch beantwortete noch einmal.
 const ABSTAND_WIEDERHOLUNG: usize = 3;
 
+/// So viele neue Fragen eines Themas kommen höchstens in eine Runde, solange
+/// andere Themen noch neue Fragen haben.
+pub const NEUE_PRO_THEMA: usize = 3;
+
 /// Wählt die Fragen für eine neue Runde aus (als ids):
-/// 1. fällige Wiederholungen, die älteste Fälligkeit zuerst,
-/// 2. dann neue Fragen aus offenen Stufen, die niedrigste Stufe zuerst.
-pub fn stelle_runde_zusammen(fragen: &[Frage], stand: &Lernstand, heute: u32) -> Vec<String> {
-    let offen = offene_stufe(fragen, stand);
-    let erlaubt = || fragen.iter().filter(move |frage| frage.stufe <= offen);
+/// 1. Nur Fragen aus offenen Feldern kommen infrage.
+/// 2. Fällige Wiederholungen zuerst, die älteste Fälligkeit zuerst, bis zu 10.
+/// 3. Neue Fragen mit `ableiten(seed, 1)` mischen und der Reihe nach nehmen,
+///    solange ihr Thema noch unter `NEUE_PRO_THEMA` liegt.
+/// 4. Sind dann noch Plätze frei, mit den übrigen neuen Fragen auffüllen (ohne Grenze),
+///    damit die Grenze die Runde nie verkürzt.
+/// 5. Die ganze Auswahl mit `ableiten(seed, 2)` mischen.
+pub fn stelle_runde_zusammen(fragen: &[Frage], stand: &Lernstand, heute: u32, seed: u64) -> Vec<String> {
+    let erlaubt = || fragen.iter().filter(|frage| ist_offen(fragen, stand, frage.thema, frage.grad));
 
     // Fällig: hat einen Eintrag, und der Tag ist erreicht.
     let mut faellige: Vec<(u32, &str)> = erlaubt()
@@ -28,19 +39,33 @@ pub fn stelle_runde_zusammen(fragen: &[Frage], stand: &Lernstand, heute: u32) ->
         .collect();
     // Tupel werden Feld für Feld sortiert: erst nach Tag, bei Gleichstand nach id.
     faellige.sort();
-
-    // Neu: noch kein Eintrag. `sort_by_key` ist stabil: Innerhalb einer Stufe
-    // bleibt die Reihenfolge aus der Datei erhalten.
-    let mut neue: Vec<&Frage> = erlaubt().filter(|frage| !stand.eintraege.contains_key(&frage.id)).collect();
-    neue.sort_by_key(|frage| frage.stufe);
-
-    faellige
+    let mut auswahl: Vec<&Frage> = faellige
         .into_iter()
-        .map(|(_, id)| id)
-        .chain(neue.into_iter().map(|frage| frage.id.as_str()))
         .take(RUNDENLAENGE)
-        .map(String::from)
-        .collect()
+        .filter_map(|(_, id)| fragen.iter().find(|frage| frage.id == id))
+        .collect();
+
+    // Neu: noch kein Eintrag, in zufälliger Reihenfolge.
+    let mut neue: Vec<&Frage> = erlaubt().filter(|frage| !stand.eintraege.contains_key(&frage.id)).collect();
+    mische(&mut neue, ableiten(seed, 1));
+
+    let mut je_thema: HashMap<Thema, usize> = HashMap::new();
+    let mut uebrig: Vec<&Frage> = Vec::new();
+    for frage in neue {
+        let zaehler = je_thema.entry(frage.thema).or_insert(0);
+        if auswahl.len() < RUNDENLAENGE && *zaehler < NEUE_PRO_THEMA {
+            *zaehler += 1;
+            auswahl.push(frage);
+        } else {
+            uebrig.push(frage);
+        }
+    }
+    // Auffüllen ohne Grenze, solange Platz ist.
+    let frei = RUNDENLAENGE.saturating_sub(auswahl.len());
+    auswahl.extend(uebrig.into_iter().take(frei));
+
+    mische(&mut auswahl, ableiten(seed, 2));
+    auswahl.into_iter().map(|frage| frage.id.clone()).collect()
 }
 
 /// Der nächste Tag, an dem etwas fällig wird. `None`, wenn es keinen gibt.
@@ -56,6 +81,8 @@ pub struct Posten {
     pub frage_id: String,
     /// `true` = die Übungs-Wiederholung einer eben falsch beantworteten Frage.
     pub ist_wiederholung: bool,
+    /// Startwert für erzeugte Aufgaben: bleibt beim Neuzeichnen gleich, die Zahlen ändern sich nicht.
+    pub seed: u64,
 }
 
 /// Eine laufende Runde. Die Felder sind privat (kein `pub`): Von außen geht
@@ -68,9 +95,13 @@ pub struct Runde {
 }
 
 impl Runde {
-    pub fn neu(ids: Vec<String>) -> Self {
-        let warteschlange =
-            ids.into_iter().map(|frage_id| Posten { frage_id, ist_wiederholung: false }).collect();
+    /// Posten `i` bekommt den Startwert `ableiten(seed, i)`. Die Reihenfolge der ids bleibt.
+    pub fn neu(ids: Vec<String>, seed: u64) -> Self {
+        let warteschlange = ids
+            .into_iter()
+            .enumerate()
+            .map(|(i, frage_id)| Posten { frage_id, ist_wiederholung: false, seed: ableiten(seed, i as u64) })
+            .collect();
         Runde { warteschlange, ergebnisse: Vec::new() }
     }
 
@@ -92,7 +123,12 @@ impl Runde {
         if !richtig {
             // Nach 3 anderen Fragen noch einmal, oder am Ende, wenn weniger übrig sind.
             let stelle = ABSTAND_WIEDERHOLUNG.min(self.warteschlange.len());
-            let wiederholung = Posten { frage_id: posten.frage_id.clone(), ist_wiederholung: true };
+            // Neuer Startwert: Die Wiederholung zeigt neue Zahlen.
+            let wiederholung = Posten {
+                frage_id: posten.frage_id.clone(),
+                ist_wiederholung: true,
+                seed: ableiten(posten.seed, 1),
+            };
             self.warteschlange.insert(stelle, wiederholung);
         }
         self.ergebnisse.push((posten.frage_id, richtig));
@@ -111,7 +147,9 @@ impl Runde {
 mod tests {
     use super::*;
     use crate::lernstand::Lernstand;
+    use crate::raster::{Grad, Thema};
     use crate::testhilfe::{fragen, setze};
+    use crate::zufall::ableiten;
 
     fn ids(liste: &[&str]) -> Vec<String> {
         liste.iter().map(|s| s.to_string()).collect()
@@ -134,100 +172,160 @@ mod tests {
         gezeigt
     }
 
-    #[test]
-    fn runde_faellige_zuerst_aelteste_zuerst() {
-        let alle = fragen("a", 1, 5);
-        let mut stand = Lernstand::leer();
-        setze(&mut stand, "a3", 1, 5);
-        setze(&mut stand, "a4", 1, 3);
-        setze(&mut stand, "a2", 1, 50); // noch nicht fällig
-        assert_eq!(stelle_runde_zusammen(&alle, &stand, 10), ids(&["a4", "a3", "a0", "a1"]));
+    fn menge(liste: &[String]) -> std::collections::HashSet<String> {
+        liste.iter().cloned().collect()
     }
 
     #[test]
-    fn runde_hoechstens_zehn() {
-        let alle = fragen("a", 1, 15);
+    fn faellige_haben_vorrang() {
+        let mut alle = fragen("f", Thema::Computer, Grad::Basic, 15);
+        alle.extend(fragen("n", Thema::Netzwerk, Grad::Basic, 5));
         let mut stand = Lernstand::leer();
         for i in 0..15 {
-            setze(&mut stand, &format!("a{i}"), 1, 100 - i as u32);
+            setze(&mut stand, &format!("f{i}"), 1, 100 - i as u32);
         }
-        let runde = stelle_runde_zusammen(&alle, &stand, 200);
+        let runde = stelle_runde_zusammen(&alle, &stand, 200, 1);
         assert_eq!(runde.len(), 10);
-        assert_eq!(runde[0], "a14", "älteste Fälligkeit zuerst");
-        assert!(!runde.contains(&"a0".to_string()), "die 5 jüngsten bleiben für später");
+        let erwartet: Vec<String> = (5..15).map(|i| format!("f{i}")).collect(); // die 10 ältesten
+        assert_eq!(menge(&runde), menge(&erwartet));
     }
 
     #[test]
-    fn runde_neue_niedrigste_stufe_zuerst() {
-        let mut alle = fragen("a", 1, 10);
-        alle.extend(fragen("b", 2, 3));
-        let mut stand = Lernstand::leer();
-        for i in 0..8 {
-            setze(&mut stand, &format!("a{i}"), 2, 99); // Stufe 2 offen, a8 und a9 ungesehen
+    fn nur_offene_felder() {
+        let mut alle = fragen("a", Thema::Computer, Grad::Basic, 2);
+        alle.extend(fragen("b", Thema::Computer, Grad::Advanced, 5));
+        let runde = stelle_runde_zusammen(&alle, &Lernstand::leer(), 10, 1);
+        assert_eq!(menge(&runde), menge(&ids(&["a0", "a1"])));
+    }
+
+    #[test]
+    fn hoechstens_drei_neue_pro_thema() {
+        let mut alle = Vec::new();
+        for thema in Thema::ALLE {
+            alle.extend(fragen(thema.kennung(), thema, Grad::Basic, 10));
         }
-        let runde = stelle_runde_zusammen(&alle, &stand, 10);
-        assert_eq!(runde, ids(&["a8", "a9", "b0", "b1", "b2"]));
+        let runde = stelle_runde_zusammen(&alle, &Lernstand::leer(), 10, 3);
+        assert_eq!(runde.len(), 10);
+        for thema in Thema::ALLE {
+            let n = runde.iter().filter(|id| id.starts_with(thema.kennung())).count();
+            assert!(n <= NEUE_PRO_THEMA, "{} kommt {n} mal vor", thema.kennung());
+        }
     }
 
     #[test]
-    fn runde_nur_freigeschaltete() {
-        let mut alle = fragen("a", 1, 2);
-        alle.extend(fragen("b", 2, 2));
-        let runde = stelle_runde_zusammen(&alle, &Lernstand::leer(), 10);
-        assert_eq!(runde, ids(&["a0", "a1"]));
+    fn grenze_kuerzt_nicht() {
+        // Nur Bitcoin Core hat neue Fragen, alle anderen sind gesehen und nicht fällig.
+        let mut alle = fragen("b", Thema::BitcoinCore, Grad::Basic, 10);
+        let mut stand = Lernstand::leer();
+        for thema in [Thema::Computer, Thema::Netzwerk, Thema::Cybersecurity, Thema::Kryptografie] {
+            let f = fragen(thema.kennung(), thema, Grad::Basic, 2);
+            for x in &f {
+                setze(&mut stand, &x.id, 3, 99);
+            }
+            alle.extend(f);
+        }
+        assert_eq!(stelle_runde_zusammen(&alle, &stand, 10, 1).len(), 10);
+
+        // Netzwerk 1 neu, Computer 12 neu: 1 + 9.
+        let mut alle = fragen("n", Thema::Netzwerk, Grad::Basic, 1);
+        alle.extend(fragen("c", Thema::Computer, Grad::Basic, 12));
+        let runde = stelle_runde_zusammen(&alle, &Lernstand::leer(), 10, 1);
+        assert_eq!(runde.len(), 10);
+        assert!(runde.contains(&"n0".to_string()));
+        assert_eq!(runde.iter().filter(|id| id.starts_with('c')).count(), 9);
+    }
+
+    #[test]
+    fn zufaellig_aber_reproduzierbar() {
+        let mut alle = Vec::new();
+        for thema in Thema::ALLE {
+            alle.extend(fragen(thema.kennung(), thema, Grad::Basic, 10));
+        }
+        let stand = Lernstand::leer();
+        assert_eq!(stelle_runde_zusammen(&alle, &stand, 10, 5), stelle_runde_zusammen(&alle, &stand, 10, 5));
+        let erste: std::collections::HashSet<String> =
+            (0..20).map(|seed| stelle_runde_zusammen(&alle, &stand, 10, seed)[0].clone()).collect();
+        assert!(erste.len() >= 2, "alle Seeds beginnen gleich");
     }
 
     #[test]
     fn runde_ignoriert_unbekannte_ids() {
-        let alle = fragen("a", 1, 1);
+        let alle = fragen("a", Thema::Computer, Grad::Basic, 1);
         let mut stand = Lernstand::leer();
         setze(&mut stand, "geloescht", 1, 1);
-        assert_eq!(stelle_runde_zusammen(&alle, &stand, 10), ids(&["a0"]));
+        assert_eq!(stelle_runde_zusammen(&alle, &stand, 10, 1), ids(&["a0"]));
     }
 
     #[test]
     fn runde_leer_wenn_nichts_da() {
-        let alle = fragen("a", 1, 2);
+        let alle = fragen("a", Thema::Computer, Grad::Basic, 2);
         let mut stand = Lernstand::leer();
         setze(&mut stand, "a0", 1, 15);
         setze(&mut stand, "a1", 2, 12);
         setze(&mut stand, "geloescht", 1, 11);
-        assert!(stelle_runde_zusammen(&alle, &stand, 10).is_empty());
+        assert!(stelle_runde_zusammen(&alle, &stand, 10, 1).is_empty());
         assert_eq!(naechste_faelligkeit(&stand, &alle), Some(12));
         assert_eq!(naechste_faelligkeit(&Lernstand::leer(), &alle), None);
     }
 
     #[test]
+    fn posten_tragen_verschiedene_seeds() {
+        let mut runde = Runde::neu(ids(&["A", "B", "C"]), 42);
+        let mut seeds = Vec::new();
+        for i in 0..3 {
+            let p = runde.aktuell().unwrap();
+            assert_eq!(p.seed, ableiten(42, i));
+            seeds.push(p.seed);
+            runde.beantworte(true);
+        }
+        seeds.sort();
+        seeds.dedup();
+        assert_eq!(seeds.len(), 3);
+    }
+
+    #[test]
+    fn wiederholung_hat_neuen_seed() {
+        let mut runde = Runde::neu(ids(&["A", "B"]), 42);
+        let erst = runde.aktuell().unwrap().seed;
+        runde.beantworte(false);
+        runde.beantworte(true); // B
+        let wdh = runde.aktuell().unwrap();
+        assert!(wdh.ist_wiederholung);
+        assert_eq!(wdh.seed, ableiten(erst, 1));
+        assert_ne!(wdh.seed, erst);
+    }
+
+    #[test]
     fn falsch_kommt_nach_drei_wieder() {
-        let mut runde = Runde::neu(ids(&["A", "B", "C", "D", "E", "F"]));
+        let mut runde = Runde::neu(ids(&["A", "B", "C", "D", "E", "F"]), 7);
         let gezeigt = spiele(&mut runde, &["A"], &[]);
         assert_eq!(gezeigt, ids(&["A", "B", "C", "D", "A'", "E", "F"]));
     }
 
     #[test]
     fn wiederholung_bei_kurzer_runde_ans_ende() {
-        let mut runde = Runde::neu(ids(&["A", "B"]));
+        let mut runde = Runde::neu(ids(&["A", "B"]), 7);
         assert_eq!(spiele(&mut runde, &["A"], &[]), ids(&["A", "B", "A'"]));
-        let mut einzeln = Runde::neu(ids(&["A"]));
+        let mut einzeln = Runde::neu(ids(&["A"]), 7);
         assert_eq!(spiele(&mut einzeln, &["A"], &[]), ids(&["A", "A'"]));
     }
 
     #[test]
     fn nur_eine_wiederholung() {
-        let mut runde = Runde::neu(ids(&["A", "B"]));
+        let mut runde = Runde::neu(ids(&["A", "B"]), 7);
         assert_eq!(spiele(&mut runde, &["A"], &["A"]), ids(&["A", "B", "A'"]));
     }
 
     #[test]
     fn zusammenfassung_nur_erstversuche() {
-        let mut runde = Runde::neu(ids(&["A", "B"]));
+        let mut runde = Runde::neu(ids(&["A", "B"]), 7);
         spiele(&mut runde, &["A"], &[]);
         assert_eq!(runde.zusammenfassung(), (1, 2, ids(&["A"])));
     }
 
     #[test]
     fn leere_runde() {
-        let mut runde = Runde::neu(vec![]);
+        let mut runde = Runde::neu(vec![], 7);
         assert!(runde.aktuell().is_none());
         assert!(!runde.beantworte(true));
         assert_eq!(runde.zusammenfassung(), (0, 0, vec![]));

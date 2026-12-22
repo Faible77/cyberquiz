@@ -3,28 +3,15 @@
 //! Der Zufall kommt von außen als Startwert (`seed`): Im Browser ist das eine
 //! Zufallszahl, im Test eine feste Zahl. So sind Tests immer gleich.
 
+use crate::zufall::Zufall;
+
 /// Mischt die Liste an Ort und Stelle (Fisher-Yates-Verfahren).
 /// `&mut [T]` heißt: eine veränderbare Leihgabe einer Liste mit Elementen beliebigen Typs `T`.
 pub fn mische<T>(liste: &mut [T], seed: u64) {
-    // Zuerst den Startwert gründlich verrühren (SplitMix64). Startwerte aus dem
-    // Browser haben unten lauter Null-Bits; ohne diesen Schritt landete die
-    // erste Option immer ganz hinten (Fehler, gefunden im Browser-Test).
-    let mut gemischt = seed.wrapping_add(0x9E37_79B9_7F4A_7C15);
-    gemischt = (gemischt ^ (gemischt >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
-    gemischt = (gemischt ^ (gemischt >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
-    gemischt ^= gemischt >> 31;
-    // xorshift64: ein winziger Zufallsgenerator. Für ein Quiz reicht das völlig,
-    // für Kryptografie wäre er viel zu schwach. Er darf nie bei 0 starten.
-    let mut zustand = if gemischt == 0 { 1 } else { gemischt };
-    let mut naechste = || {
-        zustand ^= zustand << 13;
-        zustand ^= zustand >> 7;
-        zustand ^= zustand << 17;
-        zustand
-    };
+    let mut zufall = Zufall::neu(seed);
     // Von hinten nach vorn: Jede Position tauscht mit einer zufälligen davor (oder sich selbst).
     for i in (1..liste.len()).rev() {
-        let j = (naechste() % (i as u64 + 1)) as usize;
+        let j = zufall.zwischen(0, i as u64) as usize;
         liste.swap(i, j);
     }
 }

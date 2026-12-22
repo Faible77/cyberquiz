@@ -2,6 +2,7 @@
 
 use leptos::prelude::*;
 use quiz_kern::frage::{Antwort, Aufgabe, ist_richtig};
+use quiz_kern::rechnen::konkretisiere;
 use quiz_kern::runde::naechste_faelligkeit;
 
 use crate::app::{Seite, Zustand};
@@ -48,9 +49,11 @@ pub fn RundeSeite() -> impl IntoView {
                 view! { <Zusammenfassung/> }.into_any()
             };
         };
-        let Some(frage) = z.frage(&posten.frage_id) else {
+        let Some(vorlage) = z.frage(&posten.frage_id) else {
             return view! { <p>"Frage nicht gefunden."</p> }.into_any();
         };
+        // Rechenfragen bekommen hier ihre Zahlen. Alles Weitere nutzt diese Fassung.
+        let frage = konkretisiere(&vorlage, posten.seed);
 
         let ist_wiederholung = posten.ist_wiederholung;
         let heute = laufend.heute;
@@ -95,12 +98,14 @@ pub fn RundeSeite() -> impl IntoView {
                 Aufgabe::Auswahl { optionen, .. } => view! { <AuswahlAufgabe optionen on_antwort/> }.into_any(),
                 Aufgabe::Zuordnen { paare } => view! { <ZuordnenAufgabe paare on_antwort/> }.into_any(),
                 Aufgabe::Zahl { einheit, .. } => view! { <ZahlAufgabe einheit on_antwort/> }.into_any(),
+                // Nach `konkretisiere` kommt das nicht mehr vor, der match muss trotzdem vollständig sein.
+                Aufgabe::Rechnen { .. } => view! { <p>"Diese Frage konnte nicht erzeugt werden."</p> }.into_any(),
             },
         };
 
         view! {
             <div class="kopfzeile">
-                <span>{format!("Stufe {} · {}", frage.stufe, frage.thema)}</span>
+                <span>{format!("{} · {}", frage.thema.titel(), frage.grad.titel())}</span>
                 {ist_wiederholung.then(|| view! { <span class="schild">"Wiederholung"</span> })}
             </div>
             <p class="fragetext">{frage.text.clone()}</p>

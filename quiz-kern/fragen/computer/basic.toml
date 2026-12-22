@@ -1,0 +1,234 @@
+# Computer · Basic
+# Typen: auswahl (4 Optionen, richtig = Index ab 0), zuordnen (paare), zahl (loesung), rechnen (art, siehe LIES-MICH)
+
+[[frage]]
+id = "s1-bit"
+typ = "auswahl"
+text = "Was ist ein Bit?"
+optionen = [
+  "Die kleinste Informationseinheit: 0 oder 1",
+  "Ein Buchstabe im Speicher",
+  "Eine Gruppe aus acht Nullen und Einsen",
+  "Ein Bauteil im Prozessor",
+]
+richtig = 0
+erklaerung = "Ein Bit kennt genau zwei Zustände, 0 oder 1, zum Beispiel Strom aus oder an. Alles im Computer, auch Text, Bilder und Programme, besteht aus vielen solchen Bits. Acht Bits zusammen heißen ein Byte."
+demo = "bit-schalter"
+
+[[frage]]
+id = "s1-byte-bits"
+typ = "zahl"
+text = "Wie viele Bit hat ein Byte?"
+loesung = 8
+einheit = "Bit"
+erklaerung = "Ein Byte besteht aus 8 Bit. Das Byte ist die Grundeinheit, in der Speicher gezählt wird: Kilobyte, Megabyte, Gigabyte."
+
+[[frage]]
+id = "s1-byte-werte"
+typ = "rechnen"
+art = "moeglichkeiten"
+vorrat = 2
+laenge_von = 4
+laenge_bis = 10
+hinweis = "Acht Bit sind ein Byte: Es kann 2⁸ = 256 Werte darstellen, also die Zahlen 0 bis 255."
+demo = "bit-schalter"
+
+[[frage]]
+id = "s1-binaer-1010"
+typ = "rechnen"
+art = "binaer-zu-dezimal"
+bits = 4
+demo = "bit-schalter"
+
+[[frage]]
+id = "s1-links-schieben"
+typ = "auswahl"
+text = "Ein Byte hat den Wert 0000 0011 (also 3). Was passiert, wenn man alle Bits um eine Stelle nach links schiebt?"
+optionen = [
+  "Der Wert verdoppelt sich auf 6",
+  "Der Wert halbiert sich",
+  "Der Wert wird um 1 größer",
+  "Der Wert bleibt gleich, nur die Darstellung ändert sich",
+]
+richtig = 0
+erklaerung = "Jede Stelle ist doppelt so viel wert wie die rechts daneben. Rückt jedes Bit eine Stelle nach links, verdoppelt sich sein Wert: Aus 0000 0011 (2 + 1 = 3) wird 0000 0110 (4 + 2 = 6). Genauso verzehnfacht sich im Dezimalsystem eine Zahl, wenn man eine Null anhängt."
+demo = "bit-schalter"
+
+[[frage]]
+id = "s1-cpu"
+typ = "auswahl"
+text = "Welche Aufgabe hat der Prozessor (CPU)?"
+optionen = [
+  "Er führt die Befehle von Programmen aus und rechnet",
+  "Er versorgt den Computer mit Strom",
+  "Er stellt die Internetverbindung her",
+  "Er speichert Dateien dauerhaft, auch ohne Strom",
+]
+richtig = 0
+erklaerung = "Die CPU (Central Processing Unit) arbeitet die Befehle der Programme ab: rechnen, vergleichen, Daten verschieben. Dauerhaft gespeichert wird auf SSD oder Festplatte, die Netzverbindung macht ein Netzwerkchip."
+
+[[frage]]
+id = "s1-ram"
+typ = "auswahl"
+text = "Was passiert mit dem Inhalt des Arbeitsspeichers (RAM), wenn das Gerät plötzlich ohne Strom ist (Stecker gezogen, kein Akku)?"
+optionen = [
+  "Er geht verloren",
+  "Er wird im letzten Moment auf die SSD gerettet",
+  "Er bleibt erhalten, bis man ihn löscht",
+  "Er wird in die Cloud hochgeladen",
+]
+richtig = 0
+erklaerung = "RAM ist flüchtig: Er hält seine Daten nur, solange Strom fließt. Deshalb sind Änderungen weg, die noch nicht gespeichert waren. Dauerhaft bleibt nur, was auf SSD, Festplatte oder einem anderen Speicher liegt."
+
+[[frage]]
+id = "s1-speicherarten"
+typ = "zuordnen"
+text = "Ordne die Speicherarten ihren Eigenschaften zu."
+paare = [
+  ["RAM", "schnell und flüchtig, für laufende Programme"],
+  ["SSD", "dauerhaft, ohne bewegliche Teile"],
+  ["Festplatte (HDD)", "dauerhaft, mit drehenden Scheiben"],
+  ["CPU-Cache", "winzig und am schnellsten, direkt im Prozessor"],
+]
+erklaerung = "Je näher am Prozessor, desto schneller und kleiner: Cache, dann RAM, dann SSD, dann Festplatte. RAM und Cache verlieren ihren Inhalt ohne Strom, SSD und Festplatte nicht."
+
+[[frage]]
+id = "s1-betriebssystem"
+typ = "auswahl"
+text = "Was ist die Hauptaufgabe eines Betriebssystems wie Windows, Android oder Linux?"
+optionen = [
+  "Es verwaltet die Hardware und teilt sie den Programmen zu",
+  "Es schützt den Computer zuverlässig vor allen Viren",
+  "Es ist das Programm, mit dem man im Internet surft",
+  "Es hält die Uhrzeit, während der Computer ausgeschaltet ist",
+]
+richtig = 0
+erklaerung = "Das Betriebssystem sitzt zwischen Hardware und Programmen. Es verteilt Prozessorzeit und Speicher, regelt Zugriffe auf Dateien und Geräte und trennt Programme voneinander. Schutz vor allen Viren kann es nicht garantieren, und die Uhr läuft beim ausgeschalteten PC über eine kleine Batterie auf der Hauptplatine."
+
+[[frage]]
+id = "s1-dateiendungen"
+typ = "zuordnen"
+text = "Ordne die Dateiendungen zu."
+paare = [
+  [".txt", "reiner Text"],
+  [".jpg", "Foto"],
+  [".exe", "ausführbares Programm unter Windows"],
+  [".zip", "gepacktes Archiv"],
+]
+erklaerung = "Unter Windows sagt die Endung, womit eine Datei geöffnet wird. Besonders wichtig ist .exe: Eine solche Datei wird beim Doppelklick als Programm ausgeführt."
+
+[[frage]]
+id = "s1-einheiten"
+typ = "zuordnen"
+text = "Ordne die Größeneinheiten zu."
+paare = [
+  ["Kilobyte (kB)", "etwa tausend Byte"],
+  ["Megabyte (MB)", "etwa eine Million Byte"],
+  ["Gigabyte (GB)", "etwa eine Milliarde Byte"],
+  ["Terabyte (TB)", "etwa eine Billion Byte"],
+]
+erklaerung = "Jede Stufe ist rund tausendmal größer als die vorige. „Etwa“, weil oft mit 1024 statt 1000 gerechnet wird. Deshalb zeigt eine 1-TB-Festplatte im Computer manchmal nur rund 931 „GB“ an."
+
+[[frage]]
+id = "computer-basic-binaer-6"
+typ = "rechnen"
+art = "binaer-zu-dezimal"
+bits = 6
+demo = "bit-schalter"
+
+[[frage]]
+id = "computer-basic-programm-start"
+typ = "auswahl"
+text = "Was passiert, wenn du ein Programm startest, das auf der SSD liegt?"
+optionen = [
+  "Es wird in den Arbeitsspeicher geladen und von dort ausgeführt",
+  "Die SSD führt das Programm selbst aus",
+  "Es wird in den Prozessor kopiert und bleibt dort dauerhaft",
+  "Es wird von der SSD gelöscht und läuft nur noch im Netz",
+]
+richtig = 0
+erklaerung = "Auf der SSD liegt das Programm nur als Datei. Zum Starten wird es in den schnellen Arbeitsspeicher kopiert, und die CPU holt sich von dort ihre Befehle. Die Datei auf der SSD bleibt dabei unverändert erhalten."
+
+[[frage]]
+id = "computer-basic-treiber"
+typ = "auswahl"
+text = "Was ist ein Treiber?"
+optionen = [
+  "Software, über die das Betriebssystem ein bestimmtes Gerät steuert",
+  "Ein kleiner Motor, der die Scheiben der Festplatte antreibt",
+  "Ein Schutzprogramm, das angeschlossene USB-Geräte auf Viren prüft",
+  "Ein Kabel, das ein Gerät mit dem Computer verbindet",
+]
+richtig = 0
+erklaerung = "Jedes Gerät, etwa ein Drucker oder eine Grafikkarte, spricht seine eigene Sprache. Der Treiber übersetzt zwischen dem Betriebssystem und dem Gerät. Er ist Software, kein Bauteil und kein Kabel."
+
+[[frage]]
+id = "computer-basic-zip"
+typ = "auswahl"
+text = "Was geschieht, wenn du Dateien in ein ZIP-Archiv packst?"
+optionen = [
+  "Sie werden gebündelt und meist verkleinert, beim Entpacken kommen sie unverändert zurück",
+  "Sie werden unwiderruflich gelöscht und durch eine Kurzfassung ersetzt",
+  "Sie werden in Bilder umgewandelt, damit jedes Gerät sie anzeigen kann",
+  "Sie werden dadurch automatisch auf Viren geprüft und vor ihnen geschützt",
+]
+richtig = 0
+erklaerung = "Ein ZIP-Archiv bündelt mehrere Dateien zu einer und packt sie platzsparend. Das Packen ist verlustfrei: Nach dem Entpacken sind die Dateien identisch mit den Originalen. Mit Virenschutz hat das nichts zu tun."
+
+[[frage]]
+id = "computer-basic-pfad"
+typ = "auswahl"
+text = "Was beschreibt der Pfad D:\\Fotos\\Urlaub\\strand.jpg?"
+optionen = [
+  "Den Weg über Laufwerk und Ordner bis zur Datei strand.jpg",
+  "Die Internetadresse eines Fotoalbums",
+  "Das Passwort für die Datei strand.jpg",
+  "Das Programm, mit dem sich die Datei öffnen lässt",
+]
+richtig = 0
+erklaerung = "Ein Pfad nennt den Speicherort einer Datei: erst das Laufwerk (D:), dann Ordner für Ordner nach unten, am Ende der Dateiname. Welches Programm sie öffnet, bestimmt die Endung .jpg, nicht der Pfad."
+
+[[frage]]
+id = "computer-basic-kerne"
+typ = "auswahl"
+text = "Ein Prozessor hat vier Kerne. Was bedeutet das?"
+optionen = [
+  "Er hat vier Rechenwerke, die gleichzeitig an verschiedenen Aufgaben arbeiten können",
+  "Der Computer hat dadurch viermal so viel Arbeitsspeicher",
+  "Es können höchstens vier Programme gleichzeitig geöffnet sein",
+  "Jedes Programm läuft darauf genau viermal so schnell wie mit einem Kern",
+]
+richtig = 0
+erklaerung = "Jeder Kern ist ein eigenes Rechenwerk. Je Kern läuft eine Aufgabe, vier Kerne arbeiten also wirklich gleichzeitig. Viermal so schnell ist das nicht automatisch, denn das hängt davon ab, ob sich die Arbeit aufteilen lässt."
+
+[[frage]]
+id = "computer-basic-takt"
+typ = "auswahl"
+text = "Die Taktfrequenz einer CPU wird mit 3 GHz angegeben. Was heißt das?"
+optionen = [
+  "Er arbeitet mit 3 Milliarden Takten pro Sekunde",
+  "Er kann 3 Gigabyte Daten pro Sekunde speichern",
+  "Er hat 3 Milliarden Rechenwerke, die gleichzeitig arbeiten",
+  "Er nimmt bis zu 3 Gigawatt Leistung auf",
+]
+richtig = 0
+erklaerung = "Hertz (Hz) heißt „pro Sekunde“, Giga heißt Milliarde. 3 GHz sind also 3 Milliarden Takte pro Sekunde. Der Takt gibt den Rhythmus vor, in dem die CPU arbeitet. Ein höherer Takt ist ein Hinweis auf mehr Tempo, aber nicht das einzige Maß."
+
+[[frage]]
+id = "computer-basic-ein-ausgabe"
+typ = "zuordnen"
+text = "Ordne die Geräte zu."
+paare = [
+  ["Tastatur", "Eingabegerät: Der Computer bekommt Zeichen"],
+  ["Monitor", "Ausgabegerät: Der Computer zeigt etwas an"],
+  ["Touchscreen", "Beides in einem Gerät: anzeigen und berühren"],
+]
+erklaerung = "Eingabegeräte schicken Daten in den Computer hinein, Ausgabegeräte holen sie heraus. Ein Touchscreen ist beides: Er zeigt das Bild und nimmt gleichzeitig deine Berührungen entgegen."
+
+[[frage]]
+id = "computer-basic-fotos-gb"
+typ = "zahl"
+text = "Ein Foto ist 4 MB groß. Wie viele solcher Fotos passen auf einen Speicher mit 1 GB, wenn man mit 1000 rechnet?"
+loesung = 250
+einheit = "Fotos"
+erklaerung = "1 GB sind 1000 MB. 1000 : 4 = 250. In der Praxis passen etwas weniger, weil das Dateisystem selbst Platz braucht."

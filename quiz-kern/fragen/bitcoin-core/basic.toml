@@ -1,0 +1,263 @@
+# Bitcoin Core · Basic
+# Typen: auswahl (4 Optionen, richtig = Index ab 0), zuordnen (paare), zahl (loesung)
+# Geprüft am Quellcode von Bitcoin Core v32.2 (Tag v32.2, Commit 361336e). Pfade in den Erklärungen beziehen sich auf diese Version.
+
+[[frage]]
+id = "bitcoin-core-basic-sprache"
+typ = "auswahl"
+text = "In welcher Programmiersprache ist der Knoten von Bitcoin Core geschrieben, also der Code für Validierung, Netzwerk, Mempool und Wallet?"
+optionen = ["C++", "Rust", "Java", "Python"]
+richtig = 0
+erklaerung = "In v32.2 legt `CMakeLists.txt` den Standard C++20 fest, und die Programmdateien des Knotens in `src/` enden auf `.cpp` (Code) und `.h` (Header). Python gibt es im Repository auch, vor allem für die Tests in `test/functional/` und für Hilfsskripte. Ein paar Hilfswerkzeuge in `contrib/devtools/` und `test/lint/` sind in Rust geschrieben, der Knoten selbst nicht."
+
+[[frage]]
+id = "bitcoin-core-basic-sprachen-zuordnen"
+typ = "zuordnen"
+text = "Im Repository stecken mehrere Sprachen. Ordne Datei oder Ordner der Sprache zu, in der sie geschrieben sind (Stand v32.2)."
+paare = [
+  ["src/validation.cpp", "C++"],
+  ["test/functional/feature_block.py", "Python"],
+  ["src/secp256k1/", "C"],
+]
+erklaerung = "Die Dateiendung verrät die Sprache: `.cpp` ist C++, `.py` ist Python. In v32.2 ist `src/secp256k1/` eine eigenständige Bibliothek in C für digitale Signaturen. Sie wird anderswo gepflegt und nur eingebunden, siehe `doc/developer-notes.md` (Abschnitt „Subtrees“) und die Liste in `test/lint/README.md`."
+
+[[frage]]
+id = "bitcoin-core-basic-ordner"
+typ = "zuordnen"
+text = "Ordne die Ordner im Hauptverzeichnis des Repositorys ihrem Inhalt zu (v32.2)."
+paare = [
+  ["src/", "Quellcode der Programme"],
+  ["doc/", "Dokumentation, etwa Bauanleitungen und Entwicklerhinweise"],
+  ["test/", "Tests, vor allem für die fertigen Programme als Ganzes"],
+  ["contrib/", "Hilfswerkzeuge für Entwickler und Betreiber"],
+  ["depends/", "System zum Bauen der benötigten Fremdbibliotheken"],
+]
+erklaerung = "In v32.2 liegt der Code in `src/`, die Dokumentation in `doc/` (Einstieg: `doc/README.md`). Laut `test/README.md` enthält `test/` Tests, die `bitcoind` und seine Werkzeuge als Ganzes prüfen; die kleineren Unit-Tests liegen dagegen in `src/test/`. `contrib/README.md` beschreibt die Werkzeuge, `depends/README.md` das Bauen der Abhängigkeiten."
+
+[[frage]]
+id = "bitcoin-core-basic-bausteine"
+typ = "zuordnen"
+text = "Ordne die Teile des Codes ihrer Aufgabe zu (Pfade in v32.2)."
+paare = [
+  ["src/validation.cpp", "Blöcke und Transaktionen gegen die Regeln prüfen"],
+  ["src/net_processing.cpp", "Nachrichten anderer Knoten verarbeiten"],
+  ["src/txmempool.cpp", "Unbestätigte Transaktionen bereithalten"],
+  ["src/wallet/", "Eigene Schlüssel, Adressen und Zahlungen verwalten"],
+  ["src/qt/", "Grafische Oberfläche"],
+]
+erklaerung = "Das sind die großen Bausteine. In v32.2 stehen in `src/validation.h` zum Beispiel `ProcessNewBlock` (neuer Block) und `AcceptToMemoryPool` (neue Transaktion). `src/net_processing.cpp` verarbeitet die Nachrichten der verbundenen Knoten, `src/txmempool.cpp` enthält den Mempool. `src/wallet/` ist die Wallet, `src/qt/` die Oberfläche (laut `src/qt/README.md` mit dem Framework Qt gebaut)."
+
+[[frage]]
+id = "bitcoin-core-basic-mempool"
+typ = "auswahl"
+text = "Was hält der Mempool bereit (in v32.2 die Klasse `CTxMemPool` in `src/txmempool.h`)?"
+optionen = [
+  "Gültige, noch unbestätigte Transaktionen für die nächsten Blöcke",
+  "Die bereits bestätigten Transaktionen seit dem ersten Block",
+  "Die Adressen der anderen Knoten, mit denen er sich verbinden kann",
+  "Die privaten Schlüssel der Wallets, die gerade geladen sind",
+]
+richtig = 0
+erklaerung = "Der Kommentar über `CTxMemPool` in v32.2 sagt es: Er speichert Transaktionen, die nach der aktuellen Kette gültig sind und in den nächsten Block kommen können. Bestätigte Transaktionen stecken in den gespeicherten Blöcken. Die Adressen anderer Knoten verwaltet `src/addrman.cpp`, die Schlüssel die Wallet."
+
+[[frage]]
+id = "bitcoin-core-basic-p2p-quelle"
+typ = "auswahl"
+text = "Ein frisch installierter Bitcoin Core hat noch keinen einzigen Block. Woher bekommt er die Blöcke?"
+optionen = [
+  "Von anderen Knoten im Peer-to-Peer-Netz",
+  "Von einem zentralen Server auf bitcoincore.org",
+  "Aus der Wallet, die er beim ersten Start anlegt",
+  "Aus einer Kopie, die im Installationspaket steckt",
+]
+richtig = 0
+erklaerung = "Laut `README.md` in v32.2 verbindet sich Bitcoin Core mit dem Peer-to-Peer-Netz von Bitcoin, um Blöcke und Transaktionen herunterzuladen und vollständig zu prüfen. Die Verbindungen baut `src/net.cpp` auf, die Nachrichten verarbeitet `src/net_processing.cpp`. Von bitcoincore.org kommt nur das Programm selbst."
+
+[[frage]]
+id = "bitcoin-core-basic-selbst-pruefen"
+typ = "auswahl"
+text = "Ein anderer Knoten schickt deinem Bitcoin Core einen neuen Block. Was macht dein Knoten damit?"
+optionen = [
+  "Er prüft den Block selbst gegen die Regeln",
+  "Er übernimmt ihn, sobald genug andere Knoten zustimmen",
+  "Er speichert ihn ungeprüft und leitet ihn weiter",
+  "Er fragt bei den Entwicklern nach, ob der Block gültig ist",
+]
+richtig = 0
+erklaerung = "Ein vollständiger Knoten verlässt sich nicht auf andere: Laut `README.md` (v32.2) prüft Bitcoin Core Blöcke und Transaktionen vollständig selbst. Der Einstieg für neue Blöcke ist `ProcessNewBlock` in `src/validation.h` und `src/validation.cpp`. Eine Abstimmung unter Knoten oder eine Rückfrage bei Entwicklern gibt es nicht."
+
+[[frage]]
+id = "bitcoin-core-basic-wallet-optional"
+typ = "auswahl"
+text = "Gehört die Wallet untrennbar zum Knoten von Bitcoin Core?"
+optionen = [
+  "Nein, Wallet und Oberfläche lassen sich beim Bauen weglassen",
+  "Ja, ohne Wallet startet der Knoten nicht",
+  "Ja, die Wallet steckt mitten im Prüfcode von validation.cpp",
+  "Nein, die Wallet ist ein eigenes Projekt in einem anderen Repository",
+]
+richtig = 0
+erklaerung = "`README.md` in v32.2 sagt: Bitcoin Core enthält auch eine Wallet und eine grafische Oberfläche, die man wahlweise mitbauen kann. In `CMakeLists.txt` gibt es dafür die Schalter `ENABLE_WALLET` und `BUILD_GUI`. Der Wallet-Code liegt im selben Repository, aber getrennt in `src/wallet/`."
+
+[[frage]]
+id = "bitcoin-core-basic-trennung"
+typ = "auswahl"
+text = "Laut `src/node/README.md` (v32.2) sollen Knoten-, Wallet- und Oberflächen-Code einander nicht direkt aufrufen, sondern über die Klassen in `src/interfaces/`. Warum?"
+optionen = [
+  "Damit Änderungen an Wallet oder GUI den Knoten nicht stören",
+  "Damit der Code beim Bauen deutlich schneller übersetzt wird",
+  "Damit Außenstehende den Wallet-Code nicht einsehen können",
+  "Weil C++ Aufrufe zwischen verschiedenen Ordnern nicht erlaubt",
+]
+richtig = 0
+erklaerung = "Die README nennt den Grund: Änderungen an Wallet und Oberfläche (GUI) sollen den Betrieb des Knotens nicht beeinträchtigen, und beide sollen sich in eigenen Prozessen ausführen lassen. `src/interfaces/README.md` beschreibt die Schnittstellen als Grenzen zwischen den großen Teilen. Der gesamte Code ist öffentlich, und C++ kennt keine Sperre zwischen Ordnern."
+
+[[frage]]
+id = "bitcoin-core-basic-programme"
+typ = "zuordnen"
+text = "Ordne die Programme von Bitcoin Core ihrer Aufgabe zu (v32.2)."
+paare = [
+  ["bitcoind", "Knoten ohne Oberfläche, läuft im Hintergrund"],
+  ["bitcoin-qt", "Knoten mit grafischer Oberfläche"],
+  ["bitcoin-cli", "Befehle per Kommandozeile an einen laufenden Knoten schicken"],
+  ["bitcoin-wallet", "Wallet-Dateien offline anlegen und untersuchen"],
+]
+erklaerung = "`doc/README.md` in v32.2 nennt `bitcoin-qt` (mit Oberfläche) und `bitcoind` (ohne Oberfläche). Die Hilfetexte in `src/bitcoin-cli.cpp` und `src/bitcoin-wallet.cpp` beschreiben `bitcoin-cli` als Kommandozeile für einen RPC-Server und `bitcoin-wallet` als Offline-Werkzeug für Wallet-Dateien. In v32.2 gibt es zusätzlich den Sammelbefehl `bitcoin` mit Unterbefehlen wie `bitcoin node`."
+
+[[frage]]
+id = "bitcoin-core-basic-rpc"
+typ = "auswahl"
+text = "Über welchen Weg spricht `bitcoin-cli` mit dem laufenden Knoten?"
+optionen = [
+  "Über die RPC-Schnittstelle des Knotens",
+  "Über das P2P-Protokoll, wie andere Knoten",
+  "Es liest direkt die Dateien im Ordner blocks/",
+  "Es steuert die Fenster von bitcoin-qt fern",
+]
+richtig = 0
+erklaerung = "RPC heißt Remote Procedure Call: Ein Programm ruft Befehle in einem anderen auf. Laut `doc/JSON-RPC-interface.md` (v32.2) hat `bitcoind` diese JSON-RPC-Schnittstelle standardmäßig eingeschaltet, `bitcoin-qt` ausgeschaltet; die Option `-server` ändert das. Das P2P-Protokoll dient dem Austausch zwischen Knoten, nicht der Bedienung."
+
+[[frage]]
+id = "bitcoin-core-basic-pull-request"
+typ = "auswahl"
+text = "Wie gelangt eine Code-Änderung in Bitcoin Core?"
+optionen = [
+  "Als Pull Request, der geprüft und dann gemergt wird",
+  "Erfahrene Entwickler schreiben direkt in den master-Branch",
+  "Die Knotenbetreiber stimmen im Netz darüber ab",
+  "Man schickt den Code an die Sicherheits-Mailadresse",
+]
+richtig = 0
+erklaerung = "Laut `CONTRIBUTING.md` (v32.2) reicht jeder, ausdrücklich ohne Ausnahme, Änderungen als Pull Request ein. Andere prüfen ihn (Review), und die Maintainer des Repositorys mergen ihn. Die Sicherheitsadresse aus `SECURITY.md` ist für das Melden von Schwachstellen da, über Code stimmen Knotenbetreiber nicht ab."
+
+[[frage]]
+id = "bitcoin-core-basic-review-einstieg"
+typ = "auswahl"
+text = "Womit kann man laut `CONTRIBUTING.md` (v32.2) am wirksamsten anfangen, zu Bitcoin Core beizutragen?"
+optionen = [
+  "Pull Requests anderer gründlich prüfen und testen",
+  "Einen größeren Umbau des Codes (Refactoring) vorschlagen",
+  "Viele kleine Pull Requests, die nur Tippfehler korrigieren",
+  "Möglichst schnell eigene neue Funktionen einreichen",
+]
+richtig = 0
+erklaerung = "`CONTRIBUTING.md` nennt gründliches Review und Testen den Engpass des Projekts und den wirksamsten Einstieg; man lernt dabei mehr als mit eigenen Pull Requests. Refactoring soll laut derselben Datei nicht von Neulingen kommen, und triviale Pull Requests können sofort geschlossen werden, weil sie Prüfaufwand kosten."
+
+[[frage]]
+id = "bitcoin-core-basic-uebersetzung"
+typ = "auswahl"
+text = "Du willst die deutsche Übersetzung der Oberfläche verbessern. Wie läuft das bei Bitcoin Core (v32.2)?"
+optionen = [
+  "Über die Übersetzungsplattform Transifex",
+  "Als Pull Request mit geänderter Sprachdatei",
+  "Per Mail an die Sicherheitsadresse des Projekts",
+  "Man trägt den Text direkt im C++-Code ein",
+]
+richtig = 0
+erklaerung = "Laut `README.md` (v32.2) gehen Übersetzungen über Transifex. Pull Requests mit Übersetzungen nimmt das Projekt nicht an, weil die nächste Übernahme aus Transifex sie wieder überschreiben würde. Die Sprachdateien liegen in `src/qt/locale/`, Details in `doc/translation_process.md`."
+
+[[frage]]
+id = "bitcoin-core-basic-release-candidate"
+typ = "auswahl"
+text = "Vor einer neuen Version erscheinen Fassungen mit „rc“ im Namen, etwa 32.0rc1. Wofür steht „rc“?"
+optionen = [
+  "Release Candidate: Testfassung vor der endgültigen Version",
+  "Reviewed Code: eine geprüfte, fertige Endfassung zum Einsatz",
+  "Recovery Copy: eine Sicherung der vorherigen Version",
+  "Remote Control: eine Fassung zur Fernsteuerung des Knotens",
+]
+richtig = 0
+erklaerung = "Ein Release Candidate ist ein Kandidat für die Veröffentlichung. Laut `doc/release-process.md` (v32.2) wird dafür in `CMakeLists.txt` die Nummer `CLIENT_VERSION_RC` gesetzt, und nach dem Hochladen der Programme wird angekündigt, dass der Kandidat zum Testen bereitsteht. Erst danach folgt die endgültige Version."
+
+[[frage]]
+id = "bitcoin-core-basic-versionsnummer"
+typ = "auswahl"
+text = "Was bringt Version 32.2 laut ihren Release Notes (`doc/release-notes.md` in v32.2)?"
+optionen = [
+  "Fehlerbehebungen, Leistungsverbesserungen, neue Übersetzungen",
+  "Neue Konsensregeln, die das Bitcoin-Netz übernehmen soll",
+  "Den Umstieg des Knotens von C++ auf eine andere Programmiersprache",
+  "Eine neue Versionsnummer für sonst unveränderten Code",
+]
+richtig = 0
+erklaerung = "Die Release Notes von v32.2 sagen: Diese Version enthält verschiedene Fehlerbehebungen und Leistungsverbesserungen sowie aktualisierte Übersetzungen; darunter folgt die Liste der übernommenen Änderungen. Solche Korrekturen kommen laut `CONTRIBUTING.md` (Abschnitt „Backporting“) aus dem master-Branch: Sicherheits- und Fehlerkorrekturen können auf die Release-Zweige übertragen werden. Konsensänderungen oder ein Sprachwechsel stehen nicht darin."
+
+[[frage]]
+id = "bitcoin-core-basic-feature-freeze"
+typ = "auswahl"
+text = "Kurz vor einem Release bleibt dein Pull Request mit einer neuen Funktion liegen. Welchen Grund nennt `CONTRIBUTING.md` (v32.2) dafür?"
+optionen = [
+  "Feature Freeze: bis zum Release haben Fehlerbehebungen Vorrang",
+  "Über neue Funktionen stimmen vorher die Miner ab",
+  "Pull Requests werden in der Reihenfolge ihres Eingangs gemergt",
+  "Vor dem Release nimmt das Repository keine Änderungen mehr an",
+]
+richtig = 0
+erklaerung = "`CONTRIBUTING.md` (Abschnitt „Finding Reviewers“) nennt den Feature Freeze vor einem Release: Dann werden Fehlerbehebungen berücksichtigt, neue Funktionen erst danach. Eine Reihenfolge nach Eingang gibt es nicht; laut derselben Datei mergen die Maintainer eher die Pull Requests, die am meisten Review bekommen haben. Fehlerbehebungen gehen auch vor dem Release weiter."
+
+[[frage]]
+id = "bitcoin-core-basic-pr-titel"
+typ = "auswahl"
+text = "Ein Pull Request heißt „wallet: Fehler bei der Gebührenanzeige beheben“. Was bedeutet das „wallet:“ am Anfang?"
+optionen = [
+  "Den Bereich des Codes, den er betrifft",
+  "Den Namen des Kontos, das ihn eingereicht hat",
+  "Den Branch, in den er gemergt werden soll",
+  "Dass er Geld aus einer Wallet bewegt",
+]
+richtig = 0
+erklaerung = "Laut `CONTRIBUTING.md` (v32.2, Abschnitt „Creating the Pull Request“) beginnt der Titel mit dem betroffenen Bereich, etwa `wallet`, `net` oder `p2p`, `doc`, `test` oder `consensus`. So sehen Reviewer sofort, worum es geht. Im echten Projekt sind die Titel auf Englisch."
+
+[[frage]]
+id = "bitcoin-core-basic-commit-betreff"
+typ = "zahl"
+text = "Laut `CONTRIBUTING.md` (v32.2) soll die erste Zeile einer Commit-Nachricht, die Betreffzeile, kurz sein. Wie viele Zeichen soll sie höchstens haben?"
+loesung = 50
+einheit = "Zeichen"
+erklaerung = "`CONTRIBUTING.md` verlangt eine kurze Betreffzeile mit höchstens 50 Zeichen, dann eine Leerzeile und danach eine ausführliche Erklärung. Die Erklärung soll vor allem begründen, warum etwas geändert wurde, damit spätere Leser die Entscheidung verstehen."
+
+[[frage]]
+id = "bitcoin-core-basic-lizenz"
+typ = "auswahl"
+text = "Unter welcher Lizenz steht Bitcoin Core?"
+optionen = [
+  "MIT-Lizenz",
+  "GNU GPL",
+  "Eine eigene Lizenz, die kommerzielle Nutzung verbietet",
+  "Keine, der Code ist gemeinfrei (Public Domain)",
+]
+richtig = 0
+erklaerung = "Die Datei `COPYING` in v32.2 enthält die MIT-Lizenz, `README.md` nennt sie ebenfalls. Sie erlaubt Nutzen, Ändern und Weitergeben, auch kommerziell, solange der Urheberrechtshinweis erhalten bleibt. Einzelne eingebundene Teile können laut `CONTRIBUTING.md` eigene Angaben in ihren Dateiköpfen haben."
+
+[[frage]]
+id = "bitcoin-core-basic-konsens-aenderung"
+typ = "auswahl"
+text = "Jemand möchte eine Konsensregel von Bitcoin ändern. Was verlangt `CONTRIBUTING.md` (v32.2) vorher?"
+optionen = [
+  "Mailinglisten-Diskussion und ein nummeriertes BIP",
+  "Eine Abstimmung unter den Nutzern von bitcoin-qt",
+  "Die Unterschrift von drei Maintainern unter dem Code",
+  "Denselben Ablauf wie bei einer Korrektur in der Doku",
+]
+richtig = 0
+erklaerung = "Laut `CONTRIBUTING.md` betreffen Konsensänderungen das ganze Ökosystem. Ihnen müssen ausführliche Diskussionen auf der Mailingliste vorausgehen, und sie brauchen ein nummeriertes BIP (Bitcoin Improvement Proposal). Auch das Review ist deutlich strenger, weil Fehler teuer werden. Welche BIPs umgesetzt sind, listet `doc/bips.md`."

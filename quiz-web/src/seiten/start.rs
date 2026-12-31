@@ -81,7 +81,7 @@ pub fn Start() -> impl IntoView {
                     .collect_view()
             }}
         </div>
-        <p class="klein">"„Sicher“ heißt: an zwei verschiedenen Tagen richtig. Bei 80 % öffnet sich der nächste Grad des Themas."</p>
+        <p class="klein">"Der Balken zählt Fragen, die du zuletzt richtig hattest. Bei 80 % öffnet sich der nächste Grad des Themas."</p>
         <nav class="unten">
             <button class="link" on:click=move |_| z.seite.set(Seite::Werkstatt(None))>"Werkstatt"</button>
             <button class="link" on:click=move |_| z.seite.set(Seite::Sichern)>"Lernstand sichern"</button>

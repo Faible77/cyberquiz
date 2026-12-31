@@ -19,13 +19,17 @@ const ABSTAND_WIEDERHOLUNG: usize = 3;
 /// andere Themen noch neue Fragen haben.
 pub const NEUE_PRO_THEMA: usize = 3;
 
+/// So viele Wiederholungen kommen höchstens in eine Runde, solange es genug neue Fragen gibt.
+/// Ohne diese Grenze verdrängen fällige Fragen alles Neue.
+pub const WIEDERHOLUNGEN_PRO_RUNDE: usize = 5;
+
 /// Wählt die Fragen für eine neue Runde aus (als ids):
 /// 1. Nur Fragen aus offenen Feldern kommen infrage.
-/// 2. Fällige Wiederholungen zuerst, die älteste Fälligkeit zuerst, bis zu 10.
+/// 2. Fällige Wiederholungen zuerst, die älteste Fälligkeit zuerst, bis zu `WIEDERHOLUNGEN_PRO_RUNDE`.
 /// 3. Neue Fragen mit `ableiten(seed, 1)` mischen und der Reihe nach nehmen,
 ///    solange ihr Thema noch unter `NEUE_PRO_THEMA` liegt.
-/// 4. Sind dann noch Plätze frei, mit den übrigen neuen Fragen auffüllen (ohne Grenze),
-///    damit die Grenze die Runde nie verkürzt.
+/// 4. Sind dann noch Plätze frei, erst mit den übrigen fälligen, dann mit den übrigen neuen
+///    Fragen auffüllen (ohne Grenze), damit die Grenzen die Runde nie verkürzen.
 /// 5. Die ganze Auswahl mit `ableiten(seed, 2)` mischen.
 pub fn stelle_runde_zusammen(fragen: &[Frage], stand: &Lernstand, heute: u32, seed: u64) -> Vec<String> {
     let erlaubt = || fragen.iter().filter(|frage| ist_offen(fragen, stand, frage.thema, frage.grad));
@@ -39,11 +43,9 @@ pub fn stelle_runde_zusammen(fragen: &[Frage], stand: &Lernstand, heute: u32, se
         .collect();
     // Tupel werden Feld für Feld sortiert: erst nach Tag, bei Gleichstand nach id.
     faellige.sort();
-    let mut auswahl: Vec<&Frage> = faellige
-        .into_iter()
-        .take(RUNDENLAENGE)
-        .filter_map(|(_, id)| fragen.iter().find(|frage| frage.id == id))
-        .collect();
+    let mut faellige = faellige.into_iter().filter_map(|(_, id)| fragen.iter().find(|frage| frage.id == id));
+    // `by_ref`: nur die ersten nehmen, der Rest bleibt für das Auffüllen unten übrig.
+    let mut auswahl: Vec<&Frage> = faellige.by_ref().take(WIEDERHOLUNGEN_PRO_RUNDE).collect();
 
     // Neu: noch kein Eintrag, in zufälliger Reihenfolge.
     let mut neue: Vec<&Frage> = erlaubt().filter(|frage| !stand.eintraege.contains_key(&frage.id)).collect();
@@ -60,9 +62,9 @@ pub fn stelle_runde_zusammen(fragen: &[Frage], stand: &Lernstand, heute: u32, se
             uebrig.push(frage);
         }
     }
-    // Auffüllen ohne Grenze, solange Platz ist.
+    // Auffüllen ohne Grenze, solange Platz ist: erst fällige, dann neue.
     let frei = RUNDENLAENGE.saturating_sub(auswahl.len());
-    auswahl.extend(uebrig.into_iter().take(frei));
+    auswahl.extend(faellige.chain(uebrig).take(frei));
 
     mische(&mut auswahl, ableiten(seed, 2));
     auswahl.into_iter().map(|frage| frage.id.clone()).collect()
@@ -176,18 +178,48 @@ mod tests {
         liste.iter().cloned().collect()
     }
 
-    #[test]
-    fn faellige_haben_vorrang() {
-        let mut alle = fragen("f", Thema::Computer, Grad::Basic, 15);
-        alle.extend(fragen("n", Thema::Netzwerk, Grad::Basic, 5));
+    /// 15 fällige Fragen f0 bis f14, f14 ist am längsten fällig.
+    fn fuenfzehn_faellige() -> (Vec<Frage>, Lernstand) {
+        let alle = fragen("f", Thema::Computer, Grad::Basic, 15);
         let mut stand = Lernstand::leer();
         for i in 0..15 {
             setze(&mut stand, &format!("f{i}"), 1, 100 - i as u32);
         }
+        (alle, stand)
+    }
+
+    fn aelteste(n: usize) -> Vec<String> {
+        (15 - n..15).map(|i| format!("f{i}")).collect()
+    }
+
+    #[test]
+    fn neue_fragen_behalten_die_haelfte_der_plaetze() {
+        let (mut alle, stand) = fuenfzehn_faellige();
+        alle.extend(fragen("n", Thema::Netzwerk, Grad::Basic, 5));
+        alle.extend(fragen("k", Thema::Kryptografie, Grad::Basic, 5));
         let runde = stelle_runde_zusammen(&alle, &stand, 200, 1);
         assert_eq!(runde.len(), 10);
-        let erwartet: Vec<String> = (5..15).map(|i| format!("f{i}")).collect(); // die 10 ältesten
-        assert_eq!(menge(&runde), menge(&erwartet));
+        let faellige: Vec<String> = runde.into_iter().filter(|id| id.starts_with('f')).collect();
+        assert_eq!(menge(&faellige), menge(&aelteste(5)));
+    }
+
+    #[test]
+    fn ohne_neue_fuellen_faellige_die_runde() {
+        let (alle, stand) = fuenfzehn_faellige();
+        let runde = stelle_runde_zusammen(&alle, &stand, 200, 1);
+        assert_eq!(runde.len(), 10);
+        assert_eq!(menge(&runde), menge(&aelteste(10)));
+    }
+
+    #[test]
+    fn freie_plaetze_gehen_zuerst_an_faellige() {
+        // Nur ein Thema hat Neues: 5 fällige + 3 neue, die letzten 2 Plätze gehen an fällige.
+        let (mut alle, stand) = fuenfzehn_faellige();
+        alle.extend(fragen("n", Thema::Netzwerk, Grad::Basic, 5));
+        let runde = stelle_runde_zusammen(&alle, &stand, 200, 1);
+        assert_eq!(runde.len(), 10);
+        let faellige: Vec<String> = runde.into_iter().filter(|id| id.starts_with('f')).collect();
+        assert_eq!(menge(&faellige), menge(&aelteste(7)));
     }
 
     #[test]

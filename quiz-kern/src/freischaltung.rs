@@ -5,7 +5,7 @@ use crate::lernstand::Lernstand;
 use crate::raster::{Grad, Thema};
 
 /// Wie viele Fragen eines Feldes mindestens in Fach 2 liegen, und wie viele es insgesamt gibt.
-/// Fach 2 heißt: an zwei verschiedenen Tagen richtig beantwortet.
+/// Fach 2 oder höher heißt: beim letzten Mal richtig beantwortet.
 pub fn fortschritt(fragen: &[Frage], stand: &Lernstand, thema: Thema, grad: Grad) -> (usize, usize) {
     let im_feld: Vec<&Frage> = fragen.iter().filter(|frage| frage.thema == thema && frage.grad == grad).collect();
     let gelernt = im_feld
